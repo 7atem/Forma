@@ -9,6 +9,7 @@ import UniformTypeIdentifiers
     @AppStorage("forma_use_lb") private var useLb = false
     @State private var showGoals = false
     @State private var showBackup = false
+    @State private var showPlateCalc = false
     let onOpenBridge: () -> Void
     @Environment(\.dismiss) private var dismiss
 
@@ -85,6 +86,11 @@ import UniformTypeIdentifiers
                         Label("personal_goals_title", systemImage: "target")
                     }
                     Button {
+                        showPlateCalc = true
+                    } label: {
+                        Label("plate_calc_title", systemImage: "scalemass.fill")
+                    }
+                    Button {
                         showBackup = true
                     } label: {
                         Label("backup_title", systemImage: "lock.shield")
@@ -109,6 +115,10 @@ import UniformTypeIdentifiers
             }
             .sheet(isPresented: $showBackup) {
                 PhoneBackupSheet(store: store)
+                    .tint(FormaTheme.primary)
+            }
+            .sheet(isPresented: $showPlateCalc) {
+                PhonePlateCalculatorSheet()
                     .tint(FormaTheme.primary)
             }
         }

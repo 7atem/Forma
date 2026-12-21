@@ -404,6 +404,7 @@ import FormaCore
     @State private var fatText = ""
     @State private var waterText = ""
     @State private var heightText = ""
+    @State private var sessionsText = ""
     @State private var initialized = false
 
     private func parseOptionalDouble(_ raw: String) -> Double? {
@@ -437,6 +438,8 @@ import FormaCore
                         .keyboardType(.decimalPad)
                     TextField("goal_water_placeholder", text: $waterText)
                         .keyboardType(.numberPad)
+                    TextField("goal_sessions_placeholder", text: $sessionsText)
+                        .keyboardType(.numberPad)
                 }
                 Section {
                     TextField("height_placeholder", text: $heightText)
@@ -444,11 +447,12 @@ import FormaCore
                 } footer: {
                     Text("height_note")
                 }
-                if store.state.calorieTarget != nil || store.state.proteinTarget != nil || store.state.carbsTarget != nil || store.state.fatTarget != nil || store.state.waterGoalMl != nil {
+                if store.state.calorieTarget != nil || store.state.proteinTarget != nil || store.state.carbsTarget != nil || store.state.fatTarget != nil || store.state.waterGoalMl != nil || store.state.weeklySessionTarget != nil {
                     Section {
                         Button("clear_personal_goals", role: .destructive) {
                             store.attempt {
                                 try store.saveTargets(calories: nil, protein: nil, carbs: nil, fat: nil, waterMl: nil)
+                                try store.saveWeeklySessionTarget(nil)
                             }
                             dismiss()
                         }
@@ -471,6 +475,7 @@ import FormaCore
                                 waterMl: parseOptionalInt(waterText)
                             )
                             try store.saveHeight(parseOptionalDouble(heightText))
+                            try store.saveWeeklySessionTarget(parseOptionalInt(sessionsText))
                         }
                         dismiss()
                     }
@@ -485,6 +490,7 @@ import FormaCore
                     fatText = store.state.fatTarget.map { String(Int($0.rounded())) } ?? ""
                     waterText = store.state.waterGoalMl.map(String.init) ?? ""
                     heightText = store.state.heightCm.map { String(Int($0.rounded())) } ?? ""
+                    sessionsText = store.state.weeklySessionTarget.map(String.init) ?? ""
                 }
             }
         }

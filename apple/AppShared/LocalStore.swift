@@ -679,6 +679,16 @@ struct SavedState: Codable {
         }
     }
 
+    func saveWeeklySessionTarget(_ sessions: Int?) throws {
+        if let sessions {
+            guard (1...14).contains(sessions) else { throw TransferError.invalid }
+        }
+        try commit { state in
+            state.weeklySessionTarget = sessions
+            state.pendingScheduleProposal = nil
+        }
+    }
+
     /// Exports Forma's own records into a password-encrypted FORMAIB1 archive.
     /// Imported Apple Health copies are excluded by design.
     func exportEncryptedBackup(password: String) throws -> Data {

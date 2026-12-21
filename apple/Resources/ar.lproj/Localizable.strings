@@ -459,3 +459,13 @@
 "backup_error_decrypt" = "تعذّر فك تشفير الأرشيف. تحقق من كلمة المرور والملف.";
 "highlights_workouts_planned" = "تمارين مقابل الهدف";
 "highlights_new_bests" = "أرقام قياسية جديدة هذا الأسبوع";
+"goal_sessions_placeholder" = "هدف التمارين الأسبوعي (1–14، اختياري)";
+"plate_calc_title" = "حاسبة الأوزان وتدرّج الإحماء";
+"plate_calc_note" = "تحسب أقراص البار الأولمبي المتوازنة لكل جانب وتدرّج إحماء حسابي بسيط من الوزن الذي تدخله. أداة حسابية فقط.";
+"plate_calc_inputs" = "الوزن المستهدف والبار";
+"plate_calc_target_placeholder" = "إجمالي الوزن المستهدف";
+"plate_calc_bar_label" = "وزن البار";
+"plate_calc_per_side" = "الأقراص لكل جانب (أولمبي)";
+"plate_calc_bar_only" = "البار الفارغ فقط";
+"plate_calc_no_match" = "أدخل وزنًا مساويًا لوزن البار أو أكبر منه.";
+"plate_calc_warmup_section" = "تدرّج الإحماء (مثال حسابي)";

@@ -459,3 +459,13 @@
 "backup_error_decrypt" = "Could not decrypt archive. Check the password and file.";
 "highlights_workouts_planned" = "workouts vs target";
 "highlights_new_bests" = "New bests this week";
+"goal_sessions_placeholder" = "Weekly workouts target (1–14, optional)";
+"plate_calc_title" = "Plate calculator & warm-up ramp";
+"plate_calc_note" = "Calculates balanced Olympic plates per side and a simple percentage ramp from the load you enter. Arithmetic helper only.";
+"plate_calc_inputs" = "Target load & bar";
+"plate_calc_target_placeholder" = "Target total load";
+"plate_calc_bar_label" = "Barbell";
+"plate_calc_per_side" = "Plates per side (Olympic)";
+"plate_calc_bar_only" = "Empty bar";
+"plate_calc_no_match" = "Enter a load at or above the bar weight.";
+"plate_calc_warmup_section" = "Warm-up ramp (example arithmetic)";
