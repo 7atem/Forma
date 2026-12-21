@@ -2143,6 +2143,7 @@ private struct MealSlotOption: Identifiable {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     PhoneProgressHighlightsCard(store: store, useLb: useLb)
+                    PhoneWeeklyReviewCard(store: store, useLb: useLb)
                     PhoneHealthCard(store: store, importer: health)
                     PhoneHealthActivityCard(records: store.state.healthWorkouts)
 

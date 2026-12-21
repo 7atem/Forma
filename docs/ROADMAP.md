@@ -104,6 +104,5 @@ A minified unsigned release build is part of local engineering verification. Fin
 - [x] Train-tab card with a 7-day total of logged entries and pace for walks/runs as plain arithmetic. No calorie, heart-rate or intensity estimates; unlogged days stay unknown.
 - [x] Cardio counts as a logged workout for the "skip if already logged" reminder rule on Android and iPhone.
 - [x] Info bubbles on every section and opt-in reminders with weekday choice, rotating messages and notification actions.
-- [x] iPhone source: cardio card, preview/confirm copy of a meal day, training CSV share (FormaCore `TrainingCsv`, Swift-tested in CI).
-- [ ] iPhone still lacks the Android weekly review, check-in/proposal flow and encrypted FORMABK1 backup.
-- [ ] Physical iPhone validation of reminders, cardio, copy-day and CSV sharing; qualified exercise review and the usability study remain open.
+- [x] iPhone source: cardio card, preview/confirm copy of a meal day, full Training/Nutrition/Measurements CSV share (`FormaCore`), deterministic 7-day weekly review + check-in/confirm-cancel schedule proposal (`WeeklyReviewEngine`), and password-encrypted `FORMAIB1` backup/restore (`ApplePortableBackup`, Swift-tested in CI).
+- [ ] Physical iPhone validation of reminders, cardio, copy-day, weekly review, encrypted backup/restore and CSV sharing; qualified exercise review and the usability study remain open.

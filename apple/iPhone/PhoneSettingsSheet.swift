@@ -8,6 +8,7 @@ import UniformTypeIdentifiers
     @AppStorage(FormaThemeMode.storageKey) private var themeModeRaw = ""
     @AppStorage("forma_use_lb") private var useLb = false
     @State private var showGoals = false
+    @State private var showBackup = false
     let onOpenBridge: () -> Void
     @Environment(\.dismiss) private var dismiss
 
@@ -48,6 +49,23 @@ import UniformTypeIdentifiers
                         Label("export_training_csv", systemImage: "tablecells")
                     }
                     .disabled(store.state.workouts.isEmpty)
+                    ShareLink(item: PhoneNutritionCsvFile(text: NutritionCsv.export(store.state.meals.map {
+                        NutritionCsvRow(id: $0.id, date: $0.date, slot: $0.slot, name: $0.name, calories: $0.calories, protein: $0.protein, carbs: $0.carbs, fat: $0.fat)
+                    })),
+                              preview: SharePreview("forma-nutrition.csv")) {
+                        Label("export_nutrition_csv", systemImage: "fork.knife")
+                    }
+                    .disabled(store.state.meals.isEmpty)
+                    ShareLink(item: PhoneMeasurementsCsvFile(text: MeasurementsCsv.export(
+                        measurements: store.state.weights.map {
+                            MeasurementCsvRow(date: $0.date, weightKg: $0.weightKg, waistCm: $0.waistCm, neckCm: $0.neckCm, chestCm: $0.chestCm, armsCm: $0.armsCm, hipsCm: $0.hipsCm, thighsCm: $0.thighsCm)
+                        },
+                        hydrationByDate: Dictionary(uniqueKeysWithValues: store.state.hydration.map { ($0.date, $0.milliliters) })
+                    )),
+                              preview: SharePreview("forma-measurements.csv")) {
+                        Label("export_measurements_csv", systemImage: "scalemass")
+                    }
+                    .disabled(store.state.weights.isEmpty && store.state.hydration.isEmpty)
                 } footer: {
                     Text("csv_export_note")
                 }
@@ -67,6 +85,11 @@ import UniformTypeIdentifiers
                         Label("personal_goals_title", systemImage: "target")
                     }
                     Button {
+                        showBackup = true
+                    } label: {
+                        Label("backup_title", systemImage: "lock.shield")
+                    }
+                    Button {
                         dismiss()
                         onOpenBridge()
                     } label: {
@@ -84,15 +107,35 @@ import UniformTypeIdentifiers
                 PhoneGoalsSheet(store: store)
                     .tint(FormaTheme.primary)
             }
+            .sheet(isPresented: $showBackup) {
+                PhoneBackupSheet(store: store)
+                    .tint(FormaTheme.primary)
+            }
         }
     }
 }
 
-/// Shares the CSV straight from memory; no staging file is written by Forma.
+/// Shares CSV straight from memory; no staging file is written by Forma.
 struct PhoneTrainingCsvFile: Transferable {
     let text: String
     static var transferRepresentation: some TransferRepresentation {
         DataRepresentation(exportedContentType: .commaSeparatedText) { Data($0.text.utf8) }
             .suggestedFileName("forma-training.csv")
+    }
+}
+
+struct PhoneNutritionCsvFile: Transferable {
+    let text: String
+    static var transferRepresentation: some TransferRepresentation {
+        DataRepresentation(exportedContentType: .commaSeparatedText) { Data($0.text.utf8) }
+            .suggestedFileName("forma-nutrition.csv")
+    }
+}
+
+struct PhoneMeasurementsCsvFile: Transferable {
+    let text: String
+    static var transferRepresentation: some TransferRepresentation {
+        DataRepresentation(exportedContentType: .commaSeparatedText) { Data($0.text.utf8) }
+            .suggestedFileName("forma-measurements.csv")
     }
 }

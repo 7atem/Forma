@@ -27,3 +27,94 @@ public enum TrainingCsv {
         return "\"" + safe.replacingOccurrences(of: "\"", with: "\"\"") + "\""
     }
 }
+
+public struct NutritionCsvRow: Equatable, Sendable {
+    public let id: String
+    public let date: String
+    public let slot: String
+    public let name: String
+    public let calories: Double
+    public let protein: Double
+    public let carbs: Double
+    public let fat: Double
+    public let source: String
+
+    public init(id: String, date: String, slot: String, name: String, calories: Double, protein: Double, carbs: Double, fat: Double, source: String = "LOCAL") {
+        self.id = id
+        self.date = date
+        self.slot = slot
+        self.name = name
+        self.calories = calories
+        self.protein = protein
+        self.carbs = carbs
+        self.fat = fat
+        self.source = source
+    }
+}
+
+/// Readable nutrition diary CSV matching the Android column order; formula cells are neutralised.
+public enum NutritionCsv {
+    public static let header = "meal_id,date,slot,name,calories_kcal,protein_g,carbs_g,fat_g,source"
+
+    public static func export(_ rows: [NutritionCsvRow]) -> String {
+        var out = "\u{FEFF}" + header + "\r\n"
+        for row in rows.sorted(by: { ($0.date, $0.id) < ($1.date, $1.id) }) {
+            let cells = [
+                row.id, row.date, row.slot, row.name,
+                String(row.calories), String(row.protein), String(row.carbs), String(row.fat), row.source,
+            ]
+            out += cells.map(TrainingCsv.cell).joined(separator: ",") + "\r\n"
+        }
+        return out
+    }
+}
+
+public struct MeasurementCsvRow: Equatable, Sendable {
+    public let date: String
+    public let weightKg: Double?
+    public let waistCm: Double?
+    public let neckCm: Double?
+    public let chestCm: Double?
+    public let armsCm: Double?
+    public let hipsCm: Double?
+    public let thighsCm: Double?
+
+    public init(date: String, weightKg: Double? = nil, waistCm: Double? = nil, neckCm: Double? = nil, chestCm: Double? = nil, armsCm: Double? = nil, hipsCm: Double? = nil, thighsCm: Double? = nil) {
+        self.date = date
+        self.weightKg = weightKg
+        self.waistCm = waistCm
+        self.neckCm = neckCm
+        self.chestCm = chestCm
+        self.armsCm = armsCm
+        self.hipsCm = hipsCm
+        self.thighsCm = thighsCm
+    }
+}
+
+/// Readable body measurements and daily hydration CSV in canonical kg, cm, and ml, matching Android.
+public enum MeasurementsCsv {
+    public static let header = "date,weight_kg,waist_cm,neck_cm,chest_cm,arms_cm,hips_cm,thighs_cm,water_ml"
+
+    public static func export(measurements: [MeasurementCsvRow], hydrationByDate: [String: Int]) -> String {
+        let byDate = Dictionary(uniqueKeysWithValues: measurements.map { ($0.date, $0) })
+        let allDates = Set(byDate.keys).union(hydrationByDate.keys).sorted()
+        var out = "\u{FEFF}" + header + "\r\n"
+        for date in allDates {
+            let m = byDate[date]
+            let w = hydrationByDate[date]
+            let cells = [
+                date,
+                m?.weightKg.map { String($0) } ?? "",
+                m?.waistCm.map { String($0) } ?? "",
+                m?.neckCm.map { String($0) } ?? "",
+                m?.chestCm.map { String($0) } ?? "",
+                m?.armsCm.map { String($0) } ?? "",
+                m?.hipsCm.map { String($0) } ?? "",
+                m?.thighsCm.map { String($0) } ?? "",
+                w.map { String($0) } ?? "",
+            ]
+            out += cells.map(TrainingCsv.cell).joined(separator: ",") + "\r\n"
+        }
+        return out
+    }
+}
