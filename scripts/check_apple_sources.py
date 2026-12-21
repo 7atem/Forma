@@ -143,4 +143,15 @@ for required in ['@AppStorage(ExerciseDiscomfortSelection.storageKey)', 'discomf
     else:
         assert required in filter_view, ('Discomfort preference UI', required)
 assert (root / 'apple/Tests/FormaCoreTests/ExerciseDiscomfortTests.swift').exists()
-print(f'Apple static consistency: fixture, target IDs, 3D pilot, family-pot removal, highlight wiring, discomfort preferences and {len(en)} EN/AR keys match. Swift/Xcode build NOT checked.')
+# Weekly review, progress highlights, full CSV exports, and password-encrypted FORMAIB1 backup guardrails.
+backup_core = (root / 'apple/Sources/FormaCore/ApplePortableBackup.swift').read_text(encoding='utf-8')
+for required in ['FORMAIB1', '600_000', 'AES.GCM.seal', 'CCKeyDerivationPBKDF', 'minPasswordBytes = 12']:
+    assert required in backup_core, ('Apple portable backup', required)
+local_store = (root / 'apple/AppShared/LocalStore.swift').read_text(encoding='utf-8')
+assert 'exportable.healthWorkouts = []' in local_store and 'exportable.healthSleep = []' in local_store
+assert 'guard state.weeklySessionTarget == proposal.previousTarget' in local_store
+csv_core = (root / 'apple/Sources/FormaCore/TrainingCsv.swift').read_text(encoding='utf-8')
+assert 'enum NutritionCsv' in csv_core and 'enum MeasurementsCsv' in csv_core
+for test_file in ['WeeklyReviewTests.swift', 'ProgressHighlightsTests.swift', 'ApplePortableBackupTests.swift', 'TrainingCsvTests.swift']:
+    assert (root / 'apple/Tests/FormaCoreTests' / test_file).exists(), test_file
+print(f'Apple static consistency: fixture, target IDs, 3D pilot, family-pot removal, highlight wiring, discomfort preferences, backup/review parity and {len(en)} EN/AR keys match. Swift/Xcode build NOT checked.')

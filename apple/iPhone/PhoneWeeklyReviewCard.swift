@@ -35,7 +35,10 @@ import FormaCore
         FormaCard {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("weekly_review_title").font(.title3.weight(.bold)).foregroundStyle(FormaTheme.textPrimary)
+                    HStack(spacing: 4) {
+                        Text("weekly_review_title").font(.title3.weight(.bold)).foregroundStyle(FormaTheme.textPrimary)
+                        SectionInfoButton(topic: .weeklyReview)
+                    }
                     Text("\(s.start) – \(s.end)")
                         .font(.caption)
                         .foregroundStyle(FormaTheme.textMuted)
@@ -87,9 +90,12 @@ import FormaCore
 
             if let proposal = store.state.pendingScheduleProposal {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("schedule_proposal_title")
-                        .font(.subheadline.weight(.bold))
-                        .foregroundStyle(FormaTheme.textPrimary)
+                    HStack(spacing: 4) {
+                        Text("schedule_proposal_title")
+                            .font(.subheadline.weight(.bold))
+                            .foregroundStyle(FormaTheme.textPrimary)
+                        SectionInfoButton(topic: .planProposal)
+                    }
                     Text(String(format: String(localized: "schedule_proposal_body"), proposal.proposedSessions))
                         .font(.caption)
                         .foregroundStyle(FormaTheme.textMuted)
@@ -168,6 +174,9 @@ import FormaCore
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("cancel") { dismiss() }
+                }
+                ToolbarItem(placement: .principal) {
+                    SectionInfoButton(topic: .checkIn)
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("save") {

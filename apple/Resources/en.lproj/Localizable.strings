@@ -457,3 +457,5 @@
 "backup_replace_confirm" = "Replace all current Forma data on this iPhone with this backup?";
 "backup_error_invalid" = "Could not read or validate this backup archive.";
 "backup_error_decrypt" = "Could not decrypt archive. Check the password and file.";
+"highlights_workouts_planned" = "workouts vs target";
+"highlights_new_bests" = "New bests this week";

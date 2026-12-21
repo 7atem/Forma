@@ -6,37 +6,20 @@ import FormaCore
 @MainActor struct PhoneProgressHighlightsCard: View {
     @ObservedObject var store: LocalStore
     let useLb: Bool
+    @Environment(\.locale) private var locale
+    private var arabic: Bool { locale.language.languageCode?.identifier == "ar" }
 
-    private struct Facts {
-        var workouts = 0
-        var cardioSeconds = 0
-        var cardioEntries = 0
-        var foodDays = 0
-        var averageKcal: Double?
-        var latestKg: Double?
-        var change30Kg: Double?
-        var isEmpty: Bool { workouts == 0 && cardioEntries == 0 && foodDays == 0 && latestKg == nil }
-    }
-
-    private var facts: Facts {
-        let today = LocalStore.todayString()
-        let weekStart = PhoneCardioFormat.dayString(offset: -6)
-        let monthStart = PhoneCardioFormat.dayString(offset: -29)
+    private var facts: ProgressHighlightsSummary {
         let state = store.state
-        var f = Facts()
-        f.workouts = state.workouts.filter { $0.date >= weekStart && $0.date <= today }.count
-        let cardio = state.cardio.filter { $0.date >= weekStart && $0.date <= today }
-        f.cardioEntries = cardio.count
-        f.cardioSeconds = cardio.reduce(0) { $0 + $1.durationSeconds }
-        let byDay = Dictionary(grouping: state.meals.filter { $0.date >= weekStart && $0.date <= today }, by: \.date)
-            .mapValues { $0.reduce(0) { $0 + $1.calories } }
-        f.foodDays = byDay.count
-        f.averageKcal = byDay.isEmpty ? nil : byDay.values.reduce(0, +) / Double(byDay.count)
-        let weights = state.weights.filter { $0.date <= today }.sorted { $0.date < $1.date }
-        f.latestKg = weights.last?.weightKg
-        let month = weights.filter { $0.date >= monthStart }
-        if month.count >= 2, let first = month.first, let last = month.last { f.change30Kg = last.weightKg - first.weightKg }
-        return f
+        return ProgressHighlightsEngine.compute(
+            workouts: state.workouts,
+            cardio: state.cardio.map { CardioSample(date: $0.date, durationSeconds: $0.durationSeconds) },
+            meals: state.meals.map { WeeklyMealSample(id: $0.id, date: $0.date, calories: $0.calories) },
+            measurements: state.weights.map { WeeklyMeasurementSample(date: $0.date, weightKg: $0.weightKg, waistCm: $0.waistCm) },
+            plannedSessions: state.weeklySessionTarget,
+            calorieTarget: state.calorieTarget,
+            today: LocalStore.todayString()
+        )
     }
 
     var body: some View {
@@ -51,16 +34,45 @@ import FormaCore
                 Text("highlights_empty").font(.subheadline).foregroundStyle(FormaTheme.textMuted)
             } else {
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
-                    tile("dumbbell.fill", f.workouts.formatted(), String(localized: "highlights_workouts_plain"))
+                    let workoutValue = f.plannedSessions.map { "\(f.workouts) / \($0)" } ?? f.workouts.formatted()
+                    let workoutLabel = f.plannedSessions == nil
+                        ? String(localized: "highlights_workouts_plain")
+                        : String(localized: "highlights_workouts_planned")
+                    tile("dumbbell.fill", workoutValue, workoutLabel)
                     tile("figure.run", f.cardioEntries == 0 ? "—" : PhoneCardioFormat.duration(f.cardioSeconds), String(localized: "highlights_cardio"))
+                    let foodValue: String = {
+                        guard let avg = f.averageKcalOnLoggedDays else { return "—" }
+                        let rounded = Int(avg.rounded()).formatted()
+                        if let target = f.calorieTarget { return "\(rounded) / \(target.formatted())" }
+                        return rounded
+                    }()
                     tile("fork.knife",
-                         f.averageKcal.map { Int($0.rounded()).formatted() } ?? "—",
-                         f.averageKcal == nil ? String(localized: "highlights_food_none")
+                         foodValue,
+                         f.averageKcalOnLoggedDays == nil ? String(localized: "highlights_food_none")
                              : String(format: String(localized: "highlights_food"), f.foodDays.formatted()))
                     tile("scalemass.fill",
-                         f.change30Kg.map { (($0 > 0) ? "+" : "") + FormaTheme.formatWeight($0, useLb: useLb) }
-                             ?? f.latestKg.map { FormaTheme.formatWeight($0, useLb: useLb) } ?? "—",
-                         f.change30Kg == nil ? String(localized: "highlights_weight_latest") : String(localized: "highlights_weight_change"))
+                         f.weightChange30Kg.map { (($0 > 0) ? "+" : "") + FormaTheme.formatWeight($0, useLb: useLb) }
+                             ?? f.latestWeightKg.map { FormaTheme.formatWeight($0, useLb: useLb) } ?? "—",
+                         f.weightChange30Kg == nil ? String(localized: "highlights_weight_latest") : String(localized: "highlights_weight_change"))
+                }
+                if !f.newRecords.isEmpty {
+                    let names = f.newRecords.prefix(3).map { $0.label(arabic: arabic) }.joined(separator: " · ")
+                    HStack(spacing: 8) {
+                        Image(systemName: "trophy.fill")
+                            .foregroundStyle(FormaTheme.secondary)
+                            .accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("highlights_new_bests")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(FormaTheme.textPrimary)
+                            Text(names)
+                                .font(.caption)
+                                .foregroundStyle(FormaTheme.textMuted)
+                        }
+                        Spacer()
+                    }
+                    .padding(10)
+                    .background(FormaTheme.surfaceHigh.opacity(0.6), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 }
             }
         }
