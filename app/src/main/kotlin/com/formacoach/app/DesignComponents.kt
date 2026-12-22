@@ -536,29 +536,6 @@ internal fun BarbellVisualizer(
 }
 
 @Composable
-internal fun RestCountdownRing(
-    remainingSeconds: Long,
-    totalSeconds: Int,
-    modifier: Modifier = Modifier,
-) {
-    val safeTotal = totalSeconds.coerceAtLeast(1)
-    val progress = (remainingSeconds.toFloat() / safeTotal).coerceIn(0f, 1f)
-    val mins = remainingSeconds / 60
-    val secs = remainingSeconds % 60
-    val formatted = if (mins > 0) "%d:%02d".format(java.util.Locale.ROOT, mins, secs) else stringResource(R.string.seconds_short, number(secs.toDouble(), 0))
-    CircularProgressRing(
-        progress = progress,
-        valueText = formatted,
-        labelText = stringResource(R.string.seconds_short, number(safeTotal.toDouble(), 0)),
-        size = 86.dp,
-        strokeWidth = 8.dp,
-        color = MaterialTheme.colorScheme.primary,
-        trackColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.16f),
-        modifier = modifier,
-    )
-}
-
-@Composable
 internal fun MuscleVolumeBar(
     muscleLabelText: String,
     primarySets: Int,

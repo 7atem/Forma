@@ -94,15 +94,19 @@ internal fun MuscleMap(exercise: Exercise) {
 
 /** 7-day descriptive muscle heat map colored purely by recorded completed working sets per broad group. */
 @Composable
-internal fun WeeklyMuscleHeatMap(primarySetsByMuscle: Map<Muscle, Int>) {
+internal fun WeeklyMuscleHeatMap(
+    primarySetsByMuscle: Map<Muscle, Int>,
+    title: Int = R.string.muscle_heatmap_title,
+    info: InfoTopic? = InfoTopic.MUSCLE_MAP,
+) {
     val palette = musclePalette()
     val light = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.8f)
     val moderate = MaterialTheme.colorScheme.primary
     val high = MaterialTheme.colorScheme.secondary
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.muscle_heatmap_title), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
-            SectionInfoButton(InfoTopic.MUSCLE_MAP)
+            Text(stringResource(title), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+            info?.let { SectionInfoButton(it) }
         }
         if (primarySetsByMuscle.values.none { it > 0 }) {
             Text(

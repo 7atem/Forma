@@ -34,7 +34,6 @@ internal fun ProgressContent(state: AppState, today: LocalDate, vm: FitnessViewM
     // Day being entered or edited in the measurement sheet; null when it is closed.
     var measuringDay by rememberSaveable { mutableStateOf<Long?>(null) }
 
-    PageHeading(R.string.progress_title)
 
     ProgressHighlightsCard(state.snapshot, today, onLogMeasurement = { measuringDay = today.toEpochDay() })
 

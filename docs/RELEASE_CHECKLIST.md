@@ -26,7 +26,7 @@ No store upload, public repository push, recruitment, billing setup or external 
 - [ ] Review OS-protected Apple storage, backup/recovery, export/deletion, VoiceOver/Arabic layout and foreground timer limitations.
 - [ ] Physical-iPhone check of the read-only Apple Health import: permission prompt (EN/AR), allow/deny/partial access, first one-year sync, re-sync, removal, and that nothing is written to Health. Requires a paid Developer team (HealthKit entitlement) and a privacy policy for TestFlight/App Store.
 - [ ] Define and review a HealthKit lifecycle/privacy implementation before recording sensors or writing Apple Health. The watch is still a manual logger.
-- [ ] Obtain qualified review of all 40 simplified muscle mappings, representative variants and generated poses/cues. No measured activation/recovery claim.
+- [ ] Obtain qualified review of all 74 catalog exercises, 14 simplified / 21 detailed muscle mappings, representative variants and generated poses/cues. No measured activation/recovery claim.
 - [ ] Prepare original Apple icons/store assets, choose owner signing credentials and review final platform disclosures before distribution.
 
 - [ ] Review every generated demonstration pose, named equipment variant and translated cue with qualified reviewers; verify beginners understand the two still phases and can obtain individual form feedback. These are not motion capture or personal technique assessments.

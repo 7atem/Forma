@@ -5,6 +5,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -25,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -147,6 +150,8 @@ fun FormaApp(vm: FitnessViewModel = viewModel(), openTab: Int? = null, onTabOpen
             if (res == SnackbarResult.ActionPerformed) vm.removeMeal(meal.id)
         }
     }
+    val restDock = remember { RestDock() }
+    var quickLogVisible by remember { mutableStateOf(true) }
     val pageState = key(generation) { rememberSaveableStateHolder() }
     // Re-evaluate calendar totals if the app remains open over local midnight.
     var today by remember { mutableStateOf(LocalDate.now(vm.clock)) }
@@ -169,7 +174,7 @@ fun FormaApp(vm: FitnessViewModel = viewModel(), openTab: Int? = null, onTabOpen
             setLocales(android.os.LocaleList(withWesternDigits(baseConfiguration.locales[0])))
         }
     }
-    CompositionLocalProvider(LocalWeightUnit provides weightUnit, LocalConfiguration provides displayConfiguration) {
+    CompositionLocalProvider(LocalWeightUnit provides weightUnit, LocalConfiguration provides displayConfiguration, LocalRestDock provides restDock) {
     MaterialTheme(
         colorScheme = if (darkTheme) FormaColors else FormaLightColors,
         typography = FormaTypography,
@@ -205,13 +210,29 @@ fun FormaApp(vm: FitnessViewModel = viewModel(), openTab: Int? = null, onTabOpen
                     onQuickLog = { showQuickLog = true },
                     onProfile = { editingProfile = true },
                     onSettings = { showSettings = true },
-                    showQuickLog = !(tab == 1 && state.snapshot.sessions.any { it.completedAt == null }),
+                    showQuickLog = quickLogVisible && !(tab == 1 && state.snapshot.sessions.any { it.completedAt == null }),
+                    dock = { RestDockBar(restDock) },
                 ) { padding ->
-                    Box(Modifier.fillMaxSize().padding(padding).imePadding(), contentAlignment = Alignment.TopCenter) {
+                    Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding(), contentAlignment = Alignment.TopCenter) {
                         pageState.SaveableStateProvider(tab) {
                             val scrollState = rememberScrollState()
+                            LaunchedEffect(scrollState) {
+                                quickLogVisible = true
+                                var anchor = scrollState.value
+                                snapshotFlow { scrollState.value to scrollState.maxValue }.collect { (value, max) ->
+                                    when {
+                                        value <= 0 || value >= max -> { quickLogVisible = true; anchor = value }
+                                        value > anchor + 24 -> { quickLogVisible = false; anchor = value }
+                                        value < anchor - 24 -> { quickLogVisible = true; anchor = value }
+                                    }
+                                }
+                            }
+                            // A short fade marks the page change; the system's "remove animations" setting skips it.
+                            val enter = remember { Animatable(0.5f) }
+                            LaunchedEffect(Unit) { enter.animateTo(1f, tween(180)) }
                             Column(
                                 Modifier
+                                    .graphicsLayer { alpha = enter.value }
                                     .widthIn(max = 880.dp)
                                     .fillMaxWidth()
                                     .verticalScroll(scrollState)
@@ -219,7 +240,8 @@ fun FormaApp(vm: FitnessViewModel = viewModel(), openTab: Int? = null, onTabOpen
                                 verticalArrangement = Arrangement.spacedBy(16.dp),
                             ) {
                                 val liveSession = state.snapshot.sessions.firstOrNull { it.completedAt == null }
-                                if (liveSession != null && tab != 1) {
+                                // Today's weekly card already shows the running workout.
+                                if (liveSession != null && tab > 1) {
                                     val liveSets = state.snapshot.sets.filter { it.sessionId == liveSession.id }
                                     val lastEx = liveSets.lastOrNull()?.exercise
                                     Surface(
@@ -248,7 +270,10 @@ fun FormaApp(vm: FitnessViewModel = viewModel(), openTab: Int? = null, onTabOpen
                                                     color = MaterialTheme.colorScheme.primary,
                                                 )
                                             }
-                                            PillBadge(stringResource(R.string.live_set_count, number(liveSets.size.toDouble(), 0)))
+                                            PillBadge(
+                                                stringResource(R.string.live_set_count, number(liveSets.size.toDouble(), 0)),
+                                                containerColor = MaterialTheme.colorScheme.surface,
+                                            )
                                         }
                                     }
                                 }
@@ -706,24 +731,12 @@ private fun TodayContent(
     val activeDates = remember(snapshot.sessions) {
         snapshot.sessions.filter { it.completedAt != null }.map { it.date }.toSet()
     }
-    val hasActiveSession = snapshot.sessions.any { it.completedAt == null }
+    val activeSession = snapshot.sessions.firstOrNull { it.completedAt == null }
+    val hasActiveSession = activeSession != null
     val weeklyVol = com.formacoach.coach.TrainingHistory.weeklyTonnage(snapshot, today)
     val latestWeight = snapshot.measurements.firstOrNull { it.weightKg != null }?.weightKg
     val unit = LocalWeightUnit.current
     val unitStr = stringResource(if (unit == WeightUnit.KG) R.string.kg else R.string.lb)
-
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(
-            if (profile.name.isBlank()) stringResource(R.string.greeting_anonymous) else stringResource(R.string.greeting, profile.name),
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.ExtraBold,
-        )
-        Text(
-            stringResource(R.string.today_subtitle),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
 
     // Warm, honest daily narrative reflection (deterministic, never shames rest days)
     val todayCompletedIds = snapshot.sessions.filter { it.completedAt != null && it.date == today }.map { it.id }.toSet()
@@ -739,25 +752,19 @@ private fun TodayContent(
         todayKcal > 0 -> stringResource(R.string.daily_story_fueled, number(todayKcal, 0))
         else -> stringResource(R.string.daily_story_fresh)
     }
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        shape = RoundedCornerShape(18.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
-        modifier = Modifier.fillMaxWidth().testTag("daily_narrative_card"),
-    ) {
-        Row(
-            Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(20.dp))
-            Text(storyText, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
-        }
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            if (profile.name.isBlank()) stringResource(R.string.greeting_anonymous) else stringResource(R.string.greeting, profile.name),
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.ExtraBold,
+        )
+        Text(
+            storyText,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.testTag("daily_narrative_card"),
+        )
     }
-
-    ReminderOfferCard(hasLogged = snapshot.meals.isNotEmpty() || activeDates.isNotEmpty() || snapshot.cardio.isNotEmpty())
-
-    WeeklyActivityStrip(today = today, activeDates = activeDates)
 
     // Hero Weekly Training Card
     Surface(
@@ -786,7 +793,11 @@ private fun TodayContent(
                 ) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            PillBadge(stringResource(R.string.your_week))
+                            Text(
+                                stringResource(R.string.your_week),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
                             SectionInfoButton(InfoTopic.WEEK)
                         }
                         Text(
@@ -816,6 +827,21 @@ private fun TodayContent(
                         icon = if (review.completedSessions >= profile.sessionsPerWeek) Icons.Default.Check else Icons.Default.FitnessCenter,
                     )
                 }
+                activeSession?.let { live ->
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        LivePulseDot(MaterialTheme.colorScheme.primary)
+                        Text(
+                            stringResource(R.string.active_session, sessionTitle(live, snapshot.programs)),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.weight(1f),
+                        )
+                        PillBadge(
+                            stringResource(R.string.live_set_count, number(snapshot.sets.count { it.sessionId == live.id }.toDouble(), 0)),
+                            containerColor = MaterialTheme.colorScheme.surface,
+                        )
+                    }
+                }
                 Button(
                     onClick = onTrain,
                     shape = RoundedCornerShape(16.dp),
@@ -837,28 +863,9 @@ private fun TodayContent(
         }
     }
 
-    // 1-Tap Quick Start Programs Row (when no active session)
-    if (weeklyVol > 0.0 || latestWeight != null) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (weeklyVol > 0.0) {
-                MetricTile(
-                    "${number(WeightUnits.fromKg(weeklyVol, unit), 0)} $unitStr",
-                    stringResource(R.string.weekly_volume_label),
-                    Modifier.weight(1f),
-                    accent = MaterialTheme.colorScheme.primary,
-                )
-            }
-            latestWeight?.let {
-                MetricTile(
-                    "${number(WeightUnits.fromKg(it, unit), 1)} $unitStr",
-                    stringResource(R.string.body_weight),
-                    Modifier.weight(1f),
-                    accent = MaterialTheme.colorScheme.tertiary,
-                )
-            }
-        }
-    }
+    WeeklyActivityStrip(today = today, activeDates = activeDates)
 
+    // 1-Tap Quick Start Programs Row (when no active session)
     if (!hasActiveSession) {
         val quickItems = if (snapshot.programs.isNotEmpty()) {
             snapshot.programs.map { Triple(it.id, it.name, it.exercises) }
@@ -914,6 +921,27 @@ private fun TodayContent(
                         )
                     }
                 }
+            }
+        }
+    }
+
+    if (weeklyVol > 0.0 || latestWeight != null) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (weeklyVol > 0.0) {
+                MetricTile(
+                    "${number(WeightUnits.fromKg(weeklyVol, unit), 0)} $unitStr",
+                    stringResource(R.string.weekly_volume_label),
+                    Modifier.weight(1f),
+                    accent = MaterialTheme.colorScheme.primary,
+                )
+            }
+            latestWeight?.let {
+                MetricTile(
+                    "${number(WeightUnits.fromKg(it, unit), 1)} $unitStr",
+                    stringResource(R.string.body_weight),
+                    Modifier.weight(1f),
+                    accent = MaterialTheme.colorScheme.tertiary,
+                )
             }
         }
     }
@@ -982,6 +1010,8 @@ private fun TodayContent(
             Text(stringResource(R.string.add_meal), fontWeight = FontWeight.SemiBold)
         }
     }
+
+    ReminderOfferCard(hasLogged = snapshot.meals.isNotEmpty() || activeDates.isNotEmpty() || snapshot.cardio.isNotEmpty())
 
     // Compact Next Step Banner
     Surface(

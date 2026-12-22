@@ -36,17 +36,24 @@ import java.time.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun DateChoice(date: LocalDate, today: LocalDate, onChange: (LocalDate) -> Unit, tag: String = "date_choice") {
+internal fun DateChoice(
+    date: LocalDate,
+    today: LocalDate,
+    onChange: (LocalDate) -> Unit,
+    tag: String = "date_choice",
+    modifier: Modifier = Modifier,
+    label: String = stringResource(R.string.selected_date, dateLabel(date)),
+) {
     var open by remember { mutableStateOf(false) }
     OutlinedButton(
         onClick = { open = true },
         shape = RoundedCornerShape(14.dp),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.testTag(tag),
+        modifier = modifier.heightIn(min = 48.dp).testTag(tag),
     ) {
         Icon(Icons.Default.CalendarToday, contentDescription = null, modifier = Modifier.size(16.dp))
         Spacer(Modifier.width(8.dp))
-        Text(stringResource(R.string.selected_date, dateLabel(date)), fontWeight = FontWeight.Medium)
+        Text(label, fontWeight = FontWeight.Medium)
     }
     if (open) {
         val picker = rememberDatePickerState(

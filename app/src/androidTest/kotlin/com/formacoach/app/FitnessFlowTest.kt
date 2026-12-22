@@ -492,10 +492,25 @@ class FitnessFlowTest {
         rule.onNodeWithTag("set_reps").performScrollTo().performTextReplacement("12")
         rule.onNodeWithTag("add_set").performScrollTo().assertIsEnabled().performClick()
         rule.waitUntil(10_000) {rule.onAllNodesWithText(rule.activity.getString(R.string.bodyweight_load),substring=true).fetchSemanticsNodes().size>1}
+        // The countdown is on screen without scrolling; adding time keeps it running and stopping removes it.
+        rule.onNodeWithTag("active_rest_timer").assertIsDisplayed()
+        rule.onNodeWithText(rule.activity.getString(R.string.rest_plus_15)).performClick()
+        rule.onNodeWithText(rule.activity.getString(R.string.rest_over)).assertDoesNotExist()
+        rule.onNodeWithTag("rest_stop").performClick()
+        rule.onNodeWithTag("active_rest_timer").assertDoesNotExist()
         rule.onNodeWithText(rule.activity.getString(R.string.cancel_session)).performScrollTo().performClick()
         rule.onNodeWithTag("confirm_destructive").assertTextEquals(rule.activity.getString(R.string.cancel_session)).performClick()
         rule.waitUntil(10_000) {rule.onAllNodesWithTag("start_empty_workout").fetchSemanticsNodes().isNotEmpty()}
         rule.onNodeWithTag("quick_log_fab").assertExists()
+    }
+
+    @Test fun foodDayStepperMovesOneDayAndNeverIntoTheFuture() {
+        ensureProfile()
+        rule.onNodeWithTag("tab_2").performClick()
+        rule.onNodeWithTag("food_next_day").assertIsNotEnabled()
+        rule.onNodeWithTag("food_previous_day").assertHeightIsAtLeast(48.dp).performClick()
+        rule.onNodeWithTag("food_next_day").assertIsEnabled().performClick()
+        rule.onNodeWithTag("food_next_day").assertIsNotEnabled()
     }
 
     @Test fun oneTapMealRepeatConfirmsAndCanBeUndone() {

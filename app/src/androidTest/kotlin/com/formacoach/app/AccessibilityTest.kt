@@ -79,6 +79,26 @@ class AccessibilityTest {
         rule.onNodeWithContentDescription("Settings & data").assertHeightIsAtLeast(48.dp).assertWidthIsAtLeast(48.dp)
     }
 
+    @Test fun restBarCountsDownAdjustsAndSaysWhenRestIsOver() {
+        val adjustments = mutableListOf<Int>()
+        val dock = RestDock().apply {
+            active = true
+            remaining = 65
+            total = 90
+            onAdjust = { adjustments += it }
+            onStop = { active = false }
+        }
+        rule.setContent { MaterialTheme { RestDockBar(dock) } }
+        rule.onNodeWithText("1:05", substring = true).assertExists()
+        rule.onNodeWithText("−15 s").assertHeightIsAtLeast(48.dp).performClick()
+        rule.onNodeWithText("+15 s").assertHeightIsAtLeast(48.dp).performClick()
+        rule.runOnIdle { check(adjustments == listOf(-15, 15)); dock.remaining = 0 }
+        rule.onNodeWithText("Rest over", substring = true).assertExists()
+        rule.onNodeWithText("−15 s").assertDoesNotExist()
+        rule.onNodeWithContentDescription("Stop timer").assertHeightIsAtLeast(48.dp).performClick()
+        rule.onNodeWithTag("active_rest_timer").assertDoesNotExist()
+    }
+
     @Test fun chartsHaveTextEquivalentsBeyondColor() {
         val today = LocalDate.of(2026, 11, 23)
         rule.setContent {

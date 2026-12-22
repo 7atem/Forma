@@ -51,11 +51,6 @@ internal fun TrainContent(state: AppState, today: LocalDate, vm: FitnessViewMode
     var creating by rememberSaveable { mutableStateOf(false) }
     var justFinished by rememberSaveable { mutableStateOf(false) }
     val active = state.snapshot.sessions.firstOrNull { it.completedAt == null }
-    if (section == 0) {
-        PageHeading(if (active == null) R.string.training_title else R.string.training_title_active, if (active == null) R.string.training_intro else R.string.session_focus)
-    } else {
-        PageHeading(if (section == 1) R.string.exercise_library else R.string.training_history)
-    }
     val pages = rememberSaveableStateHolder()
     LaunchedEffect(active?.id) { if (active != null) section = 0 }
     LaunchedEffect(section, active?.id) { scrollState.scrollTo(0) }
@@ -324,6 +319,25 @@ private fun SessionForm(session: Session, state: AppState, vm: FitnessViewModel,
         }
     }
     val remaining = RestTimer.remainingSeconds(deadline, elapsed, timerDuration)
+    // The countdown sits in the fixed bar above the navigation, so it is in view right after "Save set".
+    val restDock = LocalRestDock.current
+    SideEffect {
+        restDock.active = deadline > 0
+        restDock.remaining = remaining
+        restDock.total = timerDuration
+        restDock.canEnableNotification = !hasNotifPerm && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+        restDock.onAdjust = { seconds ->
+            val now = SystemClock.elapsedRealtime()
+            elapsed = now
+            // RestTimer accepts at most ten minutes, and never a deadline beyond the duration.
+            val left = (maxOf(deadline, now) - now + seconds * 1000L).coerceIn(0L, 600_000L)
+            timerDuration = maxOf(timerDuration, ((left + 999) / 1000).toInt())
+            deadline = now + left
+        }
+        restDock.onStop = { deadline = 0 }
+        restDock.onEnableNotification = { notifPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) }
+    }
+    DisposableEffect(session.id) { onDispose { restDock.active = false } }
     // Bodyweight-only movements record external load; leaving it blank means none was added.
     val bodyweightOnly = ExerciseCatalog.of(exercise).equipment.let { gear ->
         Equipment.BODYWEIGHT in gear && gear.none { it in setOf(Equipment.DUMBBELLS, Equipment.BARBELL, Equipment.CABLE, Equipment.MACHINE) }
@@ -381,72 +395,6 @@ private fun SessionForm(session: Session, state: AppState, vm: FitnessViewModel,
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f),
                     )
-                }
-            }
-            if (deadline > 0) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    LivePulseDot(MaterialTheme.colorScheme.primary)
-                    PillBadge(
-                        text = stringResource(R.string.seconds_short, number(remaining.toDouble(), 0)),
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary,
-                    )
-                }
-            }
-        }
-    }
-
-    // Sticky Compact Rest Timer Banner (immediately visible without scrolling)
-    if (deadline > 0) {
-        Surface(
-            color = MaterialTheme.colorScheme.primaryContainer,
-            shape = RoundedCornerShape(20.dp),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)),
-            modifier = Modifier.fillMaxWidth().testTag("active_rest_timer"),
-        ) {
-            Row(
-                Modifier.padding(14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
-            ) {
-                RestCountdownRing(remainingSeconds = remaining, totalSeconds = timerDuration)
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(
-                        stringResource(R.string.rest_countdown, number(remaining.toDouble(), 0), number(timerDuration.toDouble(), 0)),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        FilledTonalButton(
-                            onClick = {
-                                deadline = (deadline - 15_000L).coerceAtLeast(SystemClock.elapsedRealtime())
-                            },
-                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                            shape = RoundedCornerShape(10.dp),
-                        ) { Text(stringResource(R.string.rest_minus_15), fontWeight = FontWeight.Bold) }
-                        FilledTonalButton(
-                            onClick = {
-                                timerDuration += 15
-                                deadline += 15_000L
-                            },
-                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                            shape = RoundedCornerShape(10.dp),
-                        ) { Text(stringResource(R.string.rest_plus_15), fontWeight = FontWeight.Bold) }
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        TextButton(onClick = { elapsed = SystemClock.elapsedRealtime(); deadline = elapsed + timerDuration * 1000L }) {
-                            Text(stringResource(R.string.restart_timer))
-                        }
-                        TextButton(onClick = { deadline = 0 }) {
-                            Text(stringResource(R.string.stop_timer))
-                        }
-                        if (!hasNotifPerm && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                            TextButton(onClick = { notifPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) }) {
-                                Text(stringResource(R.string.enable_timer_notification), style = MaterialTheme.typography.labelSmall)
-                            }
-                        }
-                    }
                 }
             }
         }
@@ -656,57 +604,10 @@ private fun SessionForm(session: Session, state: AppState, vm: FitnessViewModel,
             }
         }
 
-        // Previous Set Quick Copy
         val previous = state.snapshot.sessions
             .filter { it.completedAt != null && it.date <= session.date }
             .sortedWith(compareByDescending<Session> { it.date }.thenByDescending { it.completedAt })
             .firstNotNullOfOrNull { record -> state.snapshot.sets.lastOrNull { it.sessionId == record.id && it.exercise == exercise } }
-        previous?.let { last ->
-            Surface(
-                color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.6f),
-                shape = RoundedCornerShape(14.dp),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                // With large text the button would crush the sentence, so stack them instead.
-                val stackPrevious = LocalDensity.current.fontScale > 1.25f
-                val previousText: @Composable (Modifier) -> Unit = { mod ->
-                    Text(
-                        stringResource(R.string.previous_set, number(last.reps.toDouble(), 0), formatLoad(last.weightKg, last.exercise)),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = mod,
-                    )
-                }
-                val copyPrevious: @Composable () -> Unit = {
-                    TextButton(
-                        onClick = {
-                            reps = formatInputNumber(last.reps.toDouble(), locale, 0)
-                            weight = formatInputNumber(WeightUnits.fromKg(last.weightKg, unit), locale, 2)
-                            inputUnit = unit
-                            warmup = last.kind == SetKind.WARM_UP
-                            rpe = last.rpe?.let { formatInputNumber(it, locale, 1) }.orEmpty()
-                            showRpe = last.rpe != null
-                        },
-                    ) { Text(stringResource(R.string.copy_previous_set), fontWeight = FontWeight.SemiBold) }
-                }
-                if (stackPrevious) {
-                    Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
-                        previousText(Modifier)
-                        copyPrevious()
-                    }
-                } else {
-                    Row(
-                        Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        previousText(Modifier.weight(1f))
-                        copyPrevious()
-                    }
-                }
-            }
-        }
-
         // Reps & Weight with Gym-Ready Steppers + Ghost Previous-Set Hints
         FormFieldPair(
             first = {
@@ -761,10 +662,9 @@ private fun SessionForm(session: Session, state: AppState, vm: FitnessViewModel,
 
         // Quick Rep & Weight Preset Chips + Same-as-Last + Live Barbell Preview
         val lastThisSession = remember(sets, exercise) { sets.lastOrNull { it.exercise == exercise } }
-        FlowRow(
-            Modifier.fillMaxWidth(),
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             if (lastThisSession != null) {
                 AssistChip(
@@ -783,17 +683,8 @@ private fun SessionForm(session: Session, state: AppState, vm: FitnessViewModel,
                     label = { Text("${number(preset.toDouble(), 0)}×", fontWeight = FontWeight.SemiBold) },
                 )
             }
-            val stepBump = WeightUnits.step(unit)
-            AssistChip(
-                onClick = {
-                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    val cur = NumericInput.decimal(weight) ?: 0.0
-                    val next = (cur - stepBump).coerceAtLeast(0.0)
-                    weight = formatInputNumber(next, locale, 2)
-                },
-                label = { Text("-${number(stepBump)} $unitLabel", color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.SemiBold) },
-            )
-            WeightUnits.quickBumps(unit).forEach { bump ->
+            // The steppers above already move by one step; chips offer only the larger jumps.
+            WeightUnits.quickBumps(unit).filter { it > WeightUnits.step(unit) }.forEach { bump ->
                 AssistChip(
                     onClick = {
                         haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -909,6 +800,53 @@ private fun SessionForm(session: Session, state: AppState, vm: FitnessViewModel,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.fillMaxWidth().testTag("set_save_hint"),
             )
+        }
+
+        // Below the button: the fields already start from the last recorded set, so this is only a reference.
+        previous?.let { last ->
+            Surface(
+                color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.6f),
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                // With large text the button would crush the sentence, so stack them instead.
+                val stackPrevious = LocalDensity.current.fontScale > 1.25f
+                val previousText: @Composable (Modifier) -> Unit = { mod ->
+                    Text(
+                        stringResource(R.string.previous_set, number(last.reps.toDouble(), 0), formatLoad(last.weightKg, last.exercise)),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = mod,
+                    )
+                }
+                val copyPrevious: @Composable () -> Unit = {
+                    TextButton(
+                        onClick = {
+                            reps = formatInputNumber(last.reps.toDouble(), locale, 0)
+                            weight = formatInputNumber(WeightUnits.fromKg(last.weightKg, unit), locale, 2)
+                            inputUnit = unit
+                            warmup = last.kind == SetKind.WARM_UP
+                            rpe = last.rpe?.let { formatInputNumber(it, locale, 1) }.orEmpty()
+                            showRpe = last.rpe != null
+                        },
+                    ) { Text(stringResource(R.string.copy_previous_set), fontWeight = FontWeight.SemiBold) }
+                }
+                if (stackPrevious) {
+                    Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+                        previousText(Modifier)
+                        copyPrevious()
+                    }
+                } else {
+                    Row(
+                        Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        previousText(Modifier.weight(1f))
+                        copyPrevious()
+                    }
+                }
+            }
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -1145,7 +1083,10 @@ private fun TrainingHistoryContent(state: AppState, today: LocalDate, vm: Fitnes
                     }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    PillBadge(stringResource(R.string.session_summary_sets, number(workingSets.size.toDouble(), 0)))
+                    PillBadge(
+                        stringResource(R.string.session_summary_sets, number(workingSets.size.toDouble(), 0)),
+                        containerColor = MaterialTheme.colorScheme.surface,
+                    )
                     if (prCount > 0) {
                         PillBadge(
                             "★ " + stringResource(R.string.session_summary_prs, number(prCount.toDouble(), 0)),
@@ -1155,7 +1096,7 @@ private fun TrainingHistoryContent(state: AppState, today: LocalDate, vm: Fitnes
                     }
                 }
                 if (sessionMuscles.isNotEmpty()) {
-                    WeeklyMuscleHeatMap(sessionMuscles)
+                    WeeklyMuscleHeatMap(sessionMuscles, title = R.string.session_muscles_title, info = null)
                 }
                 if (latest != null && workingSets.isNotEmpty()) {
                     val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
@@ -1198,7 +1139,6 @@ private fun TrainingHistoryContent(state: AppState, today: LocalDate, vm: Fitnes
             }
         }
     }
-    TrainingExport(state, vm)
     WorkoutCalendarPanel(state.snapshot, today, filterDay?.let(LocalDate::ofEpochDay)) { filterDay = it?.toEpochDay(); limit = 10 }
     if (filterDay == null) {
         InfoCard {
@@ -1300,6 +1240,7 @@ private fun TrainingHistoryContent(state: AppState, today: LocalDate, vm: Fitnes
     if (sessions.isEmpty()) EmptyState(R.string.no_sessions, R.string.history_empty_hint)
     sessions.take(limit).forEach { session -> key(session.id) { SessionHistoryCard(session, state, vm, today) } }
     if (sessions.size > limit) TextButton(onClick = { limit += 10 }) { Text(stringResource(R.string.show_more)) }
+    TrainingExport(state, vm)
     if (guide) ExerciseGuideSheet(exercise) { guide = false }
 }
 

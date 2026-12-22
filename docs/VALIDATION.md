@@ -4,6 +4,16 @@ Updated 24 November 2026. Application `com.formacoach.app`, encrypted Room schem
 
 > **Note on UI preferences:** Display preferences (`kg`/`lb` weight unit toggle, Light/Dark theme, and in-app language `System`/`en`/`ar`) are stored in Android `SharedPreferences` (`forma_ui_prefs`) and iOS `@AppStorage` outside the encrypted Room database and portable backups. Canonical persisted training loads, body weights, backups (`FORMABK1`), and watch transfers remain in `kg`.
 
+## UI and UX pass (22 December 2026)
+
+Changes are listed in `CHANGELOG.md`; the brief is `UI_UX_ENHANCEMENT_PROMPT.md`.
+
+- **Instrumented tests** (`am instrument`, one class at a time, `Medium_Tablet` API 35, cleared app data): **57 passed, 0 failed** (11 accessibility, 23 storage, 23 user flows). An earlier single run was not usable: `sectionInfoBubbleShowsPurposeThenMoreOpensFullDetails` lost its window once, then a second instrumentation was started before the run ended and killed it. That test has since passed in every rerun. New tests: `restBarCountsDownAdjustsAndSaysWhenRestIsOver`, `foodDayStepperMovesOneDayAndNeverIntoTheFuture`; the bodyweight set test now also checks that the rest bar is on screen after saving.
+- **Builds and static checks:** `:core:coach:test :core:wearables:test :core:backup:test` 86 passed; `:app:assembleDebug :app:lintDebug :app:assembleRelease` passed, lint 0 errors; all eight Python checks passed.
+- **API 37:** the suite cannot run on the API 37 image. The pinned Espresso calls `InputManager.getInstance`, which that image no longer has. The app itself runs there.
+- **Viewed on emulators:** phone 1280×2856 (API 37) in English light, Arabic dark, and Arabic dark at 200% text; tablet 2560×1600 (API 35) for the workout, rest bar and session summary.
+- **Not verified:** physical devices, TalkBack, English dark, 200% text in English, and any iPhone behaviour. On the phone, "Save set" still needs a short scroll once a set is logged for the exercise.
+
 ## Review of commit d85bce5 (26 November 2026)
 
 Five stills (barbell shrug, cable crossover, close-grip bench press, good morning, hip abduction) and two unreviewed videos (dip, incline barbell press) were added by another session. Catalog, guide, art and video checks pass with 74 exercises and 37 videos, all `reviewed: false`. Corrections made in the catalog and regenerated: hip abduction no longer lists core/obliques, barbell shrug no longer lists forearms (which showed as biceps; matches dumbbell shrug and the deadlifts), cable crossover no longer lists core, and its Arabic name no longer says "upper" (the guide is the high-to-low variant). Shrug and good-morning stills are flagged for regeneration in `EXERCISE_DEMOS_AND_UX.md`.

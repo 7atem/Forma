@@ -107,6 +107,20 @@ struct PhoneCardioEntry: Codable, Identifiable, Equatable {
     }
 }
 
+struct PhoneWeeklyCheckIn: Codable, Identifiable, Equatable {
+    var id = UUID().uuidString
+    var date: String
+    var availableSessions: Int
+    var note: String = ""
+}
+
+struct PhoneScheduleProposal: Codable, Equatable {
+    var checkInId: String
+    var previousTarget: Int?
+    var proposedSessions: Int
+    var createdAtMillis: Int64
+}
+
 struct SavedState: Codable {
     var programs: [WatchProgram] = [
         .init(id: "starter-A", name: "A", exercises: [.squat, .chest_press, .row]),
@@ -139,6 +153,10 @@ struct SavedState: Codable {
     var healthLastSync: Date?
     /// Optional height the user entered, used only to show BMI.
     var heightCm: Double?
+    /// Optional user-entered weekly training session target (1...14).
+    var weeklySessionTarget: Int?
+    var weeklyCheckIns: [PhoneWeeklyCheckIn] = []
+    var pendingScheduleProposal: PhoneScheduleProposal?
 
     init() {}
 
@@ -171,6 +189,9 @@ struct SavedState: Codable {
         healthLastSync = try c.decodeIfPresent(Date.self, forKey: .healthLastSync)
         healthSleep = try c.decodeIfPresent([HealthSleepRecord].self, forKey: .healthSleep) ?? []
         heightCm = try c.decodeIfPresent(Double.self, forKey: .heightCm)
+        weeklySessionTarget = try c.decodeIfPresent(Int.self, forKey: .weeklySessionTarget)
+        weeklyCheckIns = try c.decodeIfPresent([PhoneWeeklyCheckIn].self, forKey: .weeklyCheckIns) ?? []
+        pendingScheduleProposal = try c.decodeIfPresent(PhoneScheduleProposal.self, forKey: .pendingScheduleProposal)
     }
 }
 
@@ -614,6 +635,93 @@ struct SavedState: Codable {
             if state.customSets.count > 2000 {
                 state.customSets = Array(state.customSets.suffix(2000))
             }
+        }
+    }
+
+    func saveWeeklyCheckIn(availableSessions: Int, note: String, date: String = LocalStore.todayString()) throws {
+        guard (1...14).contains(availableSessions) else { throw TransferError.invalid }
+        let cleanNote = String(note.trimmingCharacters(in: .whitespacesAndNewlines).prefix(160))
+        let checkIn = PhoneWeeklyCheckIn(date: date, availableSessions: availableSessions, note: cleanNote)
+        try commit { state in
+            state.weeklyCheckIns.append(checkIn)
+            if state.weeklyCheckIns.count > 200 {
+                state.weeklyCheckIns = Array(state.weeklyCheckIns.suffix(200))
+            }
+            if state.weeklySessionTarget != availableSessions {
+                state.pendingScheduleProposal = PhoneScheduleProposal(
+                    checkInId: checkIn.id,
+                    previousTarget: state.weeklySessionTarget,
+                    proposedSessions: availableSessions,
+                    createdAtMillis: Int64(Date().timeIntervalSince1970 * 1000)
+                )
+            } else {
+                state.pendingScheduleProposal = nil
+            }
+        }
+    }
+
+    func confirmScheduleProposal() throws {
+        try commit { state in
+            guard let proposal = state.pendingScheduleProposal else { return }
+            // Stale-target guard: apply only if the target has not changed since the proposal was created.
+            guard state.weeklySessionTarget == proposal.previousTarget else {
+                state.pendingScheduleProposal = nil
+                throw TransferError.conflict
+            }
+            state.weeklySessionTarget = proposal.proposedSessions
+            state.pendingScheduleProposal = nil
+        }
+    }
+
+    func cancelScheduleProposal() throws {
+        try commit { state in
+            state.pendingScheduleProposal = nil
+        }
+    }
+
+    func saveWeeklySessionTarget(_ sessions: Int?) throws {
+        if let sessions {
+            guard (1...14).contains(sessions) else { throw TransferError.invalid }
+        }
+        try commit { state in
+            state.weeklySessionTarget = sessions
+            state.pendingScheduleProposal = nil
+        }
+    }
+
+    /// Exports Forma's own records into a password-encrypted FORMAIB1 archive.
+    /// Imported Apple Health copies are excluded by design.
+    func exportEncryptedBackup(password: String) throws -> Data {
+        var exportable = state
+        exportable.healthWorkouts = []
+        exportable.healthWeights = []
+        exportable.healthSleep = []
+        exportable.healthLastSync = nil
+        exportable.draft = nil
+        let plaintext = try JSONEncoder().encode(exportable)
+        return try ApplePortableBackup.encrypt(plaintext: plaintext, password: password)
+    }
+
+    func previewEncryptedBackup(archive: Data, password: String) throws -> SavedState {
+        let plaintext = try ApplePortableBackup.decrypt(archive: archive, password: password)
+        var decoded = try JSONDecoder().decode(SavedState.self, from: plaintext)
+        decoded.healthWorkouts = []
+        decoded.healthWeights = []
+        decoded.healthSleep = []
+        decoded.healthLastSync = nil
+        try Self.validate(decoded)
+        return decoded
+    }
+
+    func replaceStateFromBackup(_ restored: SavedState) throws {
+        var clean = restored
+        clean.healthWorkouts = []
+        clean.healthWeights = []
+        clean.healthSleep = []
+        clean.healthLastSync = nil
+        try Self.validate(clean)
+        try commit { state in
+            state = clean
         }
     }
 }
