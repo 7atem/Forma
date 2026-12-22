@@ -102,17 +102,13 @@ public enum MeasurementsCsv {
         for date in allDates {
             let m = byDate[date]
             let w = hydrationByDate[date]
-            let cells = [
-                date,
-                m?.weightKg.map { String($0) } ?? "",
-                m?.waistCm.map { String($0) } ?? "",
-                m?.neckCm.map { String($0) } ?? "",
-                m?.chestCm.map { String($0) } ?? "",
-                m?.armsCm.map { String($0) } ?? "",
-                m?.hipsCm.map { String($0) } ?? "",
-                m?.thighsCm.map { String($0) } ?? "",
-                w.map { String($0) } ?? "",
-            ]
+            // Built one typed step at a time: a single literal is too slow for the Swift type checker.
+            var cells: [String] = [date]
+            let measured: [Double?] = [m?.weightKg, m?.waistCm, m?.neckCm, m?.chestCm, m?.armsCm, m?.hipsCm, m?.thighsCm]
+            for value in measured {
+                if let value { cells.append(String(value)) } else { cells.append("") }
+            }
+            if let w { cells.append(String(w)) } else { cells.append("") }
             out += cells.map(TrainingCsv.cell).joined(separator: ",") + "\r\n"
         }
         return out

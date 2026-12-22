@@ -2,6 +2,11 @@ package com.formacoach.app
 
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -12,6 +17,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -27,6 +34,8 @@ internal fun FormaScaffold(
     onProfile: () -> Unit,
     onSettings: () -> Unit,
     showQuickLog: Boolean = true,
+    /** Fixed area above the navigation, e.g. the running rest timer. */
+    dock: @Composable () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val labels = listOf(R.string.today, R.string.train, R.string.eat, R.string.progress)
@@ -82,15 +91,17 @@ internal fun FormaScaffold(
                 containerColor = MaterialTheme.colorScheme.background,
                 snackbarHost = { SnackbarHost(snackbarHostState) },
                 floatingActionButton = {
-                    // Hidden during an active workout on Train, where it would cover set controls.
-                    if (showQuickLog) FloatingActionButton(
-                        onClick = onQuickLog,
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary,
-                        shape = RoundedCornerShape(18.dp),
-                        modifier = Modifier.testTag("quick_log_fab"),
-                    ) {
-                        Icon(Icons.Default.Add, contentDescription = stringResource(R.string.quick_log))
+                    // Hidden during an active workout on Train and while scrolling down, where it would cover controls.
+                    AnimatedVisibility(showQuickLog, enter = fadeIn() + scaleIn(), exit = fadeOut() + scaleOut()) {
+                        FloatingActionButton(
+                            onClick = onQuickLog,
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary,
+                            shape = RoundedCornerShape(18.dp),
+                            modifier = Modifier.testTag("quick_log_fab"),
+                        ) {
+                            Icon(Icons.Default.Add, contentDescription = stringResource(R.string.quick_log))
+                        }
                     }
                 },
                 topBar = {
@@ -100,7 +111,7 @@ internal fun FormaScaffold(
                                 Modifier
                                     .fillMaxWidth()
                                     .statusBarsPadding()
-                                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                                    .padding(horizontal = 16.dp, vertical = 6.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                             ) {
@@ -124,11 +135,13 @@ internal fun FormaScaffold(
                                 }
                                 Column(Modifier.weight(1f)) {
                                     Text(
-                                        stringResource(R.string.app_name),
+                                        // The bar names the page, so pages need no second heading.
+                                        stringResource(if (tab == 0) R.string.app_name else labels[tab]),
                                         style = MaterialTheme.typography.titleLarge,
                                         fontWeight = FontWeight.ExtraBold,
                                         maxLines = 1,
                                         softWrap = false,
+                                        modifier = Modifier.semantics { heading() },
                                     )
                                     if (!largeText) {
                                         Text(
@@ -148,8 +161,10 @@ internal fun FormaScaffold(
                     }
                 },
                 bottomBar = {
-                    if (!wide) {
-                        Column {
+                    // Without a bottom bar (tablets) the dock itself must clear the system gesture area.
+                    Column(if (wide) Modifier.navigationBarsPadding() else Modifier) {
+                        dock()
+                        if (!wide) {
                             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
                             NavigationBar(
                                 containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,

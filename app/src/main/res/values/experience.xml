@@ -1,14 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="exercise_library">Exercises</string>
-    <string name="training_intro">Your programs, movement guides and progress.</string>
-    <string name="session_focus">One exercise. One set at a time.</string>
     <string name="my_programs">Programs</string>
     <string name="training_history">History</string>
     <string name="starter_programs">Starter programs</string>
     <string name="program_exercise_count">%1$s exercises</string>
     <string name="session_status">Sets logged: %1$s · %2$s</string>
-    <string name="training_title_active">Your workout.</string>
     <string name="quick_workout">Quick workout</string>
     <string name="repeated_workout">Repeated workout</string>
     <string name="workout_generic">Workout</string>

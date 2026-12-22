@@ -11,6 +11,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.Check
@@ -72,32 +74,17 @@ internal fun EatContent(state: AppState, today: LocalDate, vm: FitnessViewModel,
 
     var showCopyDay by rememberSaveable { mutableStateOf(false) }
     if (showCopyDay) CopyMealDay(state, date, today, vm) { showCopyDay = false }
-    PageHeading(R.string.eat_title)
-    FlowRow(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        DateChoice(date, today, { day = it.toEpochDay() }, "food_date")
-        OutlinedButton(
-            onClick = { showOnlineSearch = true },
-            shape = RoundedCornerShape(14.dp),
-            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
-            modifier = Modifier.testTag("online_food_search"),
-        ) {
-            Icon(Icons.Default.Public, contentDescription = null, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(6.dp))
-            Text(stringResource(R.string.online_food_search_btn), fontWeight = FontWeight.SemiBold)
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        IconButton(onClick = { day -= 1 }, modifier = Modifier.size(48.dp).testTag("food_previous_day")) {
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = stringResource(R.string.previous_day))
         }
-        FilledTonalButton(
-            onClick = { library = !library },
-            shape = RoundedCornerShape(14.dp),
-            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
-            modifier = Modifier.testTag("food_library"),
-        ) {
-            Icon(Icons.Default.Book, contentDescription = null, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(6.dp))
-            Text(stringResource(if (library) R.string.close_library else R.string.food_library), fontWeight = FontWeight.SemiBold)
+        DateChoice(
+            date, today, { day = it.toEpochDay() }, "food_date",
+            modifier = Modifier.weight(1f),
+            label = if (date == today) stringResource(R.string.today) + " · " + dateLabel(date) else dateLabel(date),
+        )
+        IconButton(onClick = { day += 1 }, enabled = date < today, modifier = Modifier.size(48.dp).testTag("food_next_day")) {
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = stringResource(R.string.next_day))
         }
         // Less frequent actions live in one overflow menu so the toolbar stays scannable.
         var moreActions by remember { mutableStateOf(false) }
@@ -120,9 +107,6 @@ internal fun EatContent(state: AppState, today: LocalDate, vm: FitnessViewModel,
             }
         }
     }
-
-    // The library opens from the toolbar, so it appears right under it.
-    if (library) FoodLibrary(state, vm)
 
     // Compact Macro Summary Dashboard (single glanceable card)
     InfoCard {
@@ -274,71 +258,40 @@ internal fun EatContent(state: AppState, today: LocalDate, vm: FitnessViewModel,
     }
 
 
-    // Compact Daily Hydration Bar (single-row above-the-fold, persisted in Room v6)
-    val waterMl = state.snapshot.hydration.firstOrNull { it.date == date }?.milliliters ?: 0
-    val waterGoal = state.snapshot.profile?.waterGoalMl
-    val waterAdd250 = stringResource(R.string.water_add_a11y, number(250.0, 0))
-    val waterAdd500 = stringResource(R.string.water_add_a11y, number(500.0, 0))
-    InfoCard(Modifier.testTag("hydration_card")) {
-        val stackWater = androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.3f
-        val waterButtons: @Composable () -> Unit = {
-            FilledTonalButton(
-                onClick = { vm.saveHydration(Hydration(date, (waterMl + 250).coerceAtMost(20000))) },
-                enabled = !state.busy && waterMl < 20000,
-                shape = RoundedCornerShape(10.dp),
-                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-                modifier = Modifier.heightIn(min = 48.dp).testTag("water_add_250").semantics { contentDescription = waterAdd250 },
-            ) { Text(stringResource(R.string.water_add, number(250.0, 0)), fontWeight = FontWeight.Bold) }
-            FilledTonalButton(
-                onClick = { vm.saveHydration(Hydration(date, (waterMl + 500).coerceAtMost(20000))) },
-                enabled = !state.busy && waterMl < 20000,
-                shape = RoundedCornerShape(10.dp),
-                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-                modifier = Modifier.heightIn(min = 48.dp).testTag("water_add_500").semantics { contentDescription = waterAdd500 },
-            ) { Text(stringResource(R.string.water_add, number(500.0, 0)), fontWeight = FontWeight.Bold) }
-            if (waterMl > 0) {
-                OutlinedIconButton(
-                    onClick = { vm.saveHydration(Hydration(date, (waterMl - 250).coerceAtLeast(0))) },
-                    enabled = !state.busy,
-                    shape = RoundedCornerShape(10.dp),
-                    modifier = Modifier.size(48.dp).testTag("water_sub_250"),
-                ) {
-                    Icon(Icons.Default.Remove, contentDescription = stringResource(R.string.water_remove_a11y, number(250.0, 0)), modifier = Modifier.size(16.dp))
-                }
-            }
-        }
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Icon(Icons.Default.WaterDrop, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(18.dp))
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.hydration_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                Text(
-                    if (waterGoal != null) stringResource(R.string.hydration_goal_progress, number(waterMl.toDouble(), 0), number(waterGoal.toDouble(), 0))
-                    else stringResource(R.string.hydration_value, number(waterMl.toDouble(), 0)),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.tertiary,
-                )
-            }
-            SectionInfoButton(InfoTopic.HYDRATION)
-            if (!stackWater) waterButtons()
-        }
-        if (stackWater) Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) { waterButtons() }
-        if (waterGoal != null && waterGoal > 0) {
-            LinearProgressIndicator(
-                progress = { (waterMl.toFloat() / waterGoal).coerceIn(0f, 1f) },
-                color = MaterialTheme.colorScheme.tertiary,
-                trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
-                modifier = Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(999.dp)),
-                drawStopIndicator = {},
-            )
-        }
-    }
-
-    SupplementsVitaminsCard(state, vm, date)
-
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(stringResource(R.string.add_food_heading), Modifier.weight(1f).testTag("add_food_heading"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         SectionInfoButton(InfoTopic.ADD_FOOD)
     }
+
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        OutlinedButton(
+            onClick = { showOnlineSearch = true },
+            shape = RoundedCornerShape(14.dp),
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+            modifier = Modifier.testTag("online_food_search"),
+        ) {
+            Icon(Icons.Default.Public, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(stringResource(R.string.online_food_search_btn), fontWeight = FontWeight.SemiBold)
+        }
+        FilledTonalButton(
+            onClick = { library = !library },
+            shape = RoundedCornerShape(14.dp),
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+            modifier = Modifier.testTag("food_library"),
+        ) {
+            Icon(Icons.Default.Book, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(stringResource(if (library) R.string.close_library else R.string.food_library), fontWeight = FontWeight.SemiBold)
+        }
+    }
+
+    // The library opens from the button above, so it appears right under it.
+    if (library) FoodLibrary(state, vm)
 
     if (state.snapshot.foods.isEmpty()) {
         val arabic = LocalConfiguration.current.locales[0].language == "ar"
@@ -534,6 +487,67 @@ internal fun EatContent(state: AppState, today: LocalDate, vm: FitnessViewModel,
             Text(stringResource(R.string.manual_meal), fontWeight = FontWeight.SemiBold)
         }
     }
+
+    // Compact Daily Hydration Bar (single-row above-the-fold, persisted in Room v6)
+    val waterMl = state.snapshot.hydration.firstOrNull { it.date == date }?.milliliters ?: 0
+    val waterGoal = state.snapshot.profile?.waterGoalMl
+    val waterAdd250 = stringResource(R.string.water_add_a11y, number(250.0, 0))
+    val waterAdd500 = stringResource(R.string.water_add_a11y, number(500.0, 0))
+    InfoCard(Modifier.testTag("hydration_card")) {
+        val stackWater = androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.3f
+        val waterButtons: @Composable () -> Unit = {
+            FilledTonalButton(
+                onClick = { vm.saveHydration(Hydration(date, (waterMl + 250).coerceAtMost(20000))) },
+                enabled = !state.busy && waterMl < 20000,
+                shape = RoundedCornerShape(10.dp),
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                modifier = Modifier.heightIn(min = 48.dp).testTag("water_add_250").semantics { contentDescription = waterAdd250 },
+            ) { Text(stringResource(R.string.water_add, number(250.0, 0)), fontWeight = FontWeight.Bold) }
+            FilledTonalButton(
+                onClick = { vm.saveHydration(Hydration(date, (waterMl + 500).coerceAtMost(20000))) },
+                enabled = !state.busy && waterMl < 20000,
+                shape = RoundedCornerShape(10.dp),
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                modifier = Modifier.heightIn(min = 48.dp).testTag("water_add_500").semantics { contentDescription = waterAdd500 },
+            ) { Text(stringResource(R.string.water_add, number(500.0, 0)), fontWeight = FontWeight.Bold) }
+            if (waterMl > 0) {
+                OutlinedIconButton(
+                    onClick = { vm.saveHydration(Hydration(date, (waterMl - 250).coerceAtLeast(0))) },
+                    enabled = !state.busy,
+                    shape = RoundedCornerShape(10.dp),
+                    modifier = Modifier.size(48.dp).testTag("water_sub_250"),
+                ) {
+                    Icon(Icons.Default.Remove, contentDescription = stringResource(R.string.water_remove_a11y, number(250.0, 0)), modifier = Modifier.size(16.dp))
+                }
+            }
+        }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Icon(Icons.Default.WaterDrop, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(18.dp))
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.hydration_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                Text(
+                    if (waterGoal != null) stringResource(R.string.hydration_goal_progress, number(waterMl.toDouble(), 0), number(waterGoal.toDouble(), 0))
+                    else stringResource(R.string.hydration_value, number(waterMl.toDouble(), 0)),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.tertiary,
+                )
+            }
+            SectionInfoButton(InfoTopic.HYDRATION)
+            if (!stackWater) waterButtons()
+        }
+        if (stackWater) Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) { waterButtons() }
+        if (waterGoal != null && waterGoal > 0) {
+            LinearProgressIndicator(
+                progress = { (waterMl.toFloat() / waterGoal).coerceIn(0f, 1f) },
+                color = MaterialTheme.colorScheme.tertiary,
+                trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
+                modifier = Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(999.dp)),
+                drawStopIndicator = {},
+            )
+        }
+    }
+
+    SupplementsVitaminsCard(state, vm, date)
 
     editing?.let { meal ->
         AlertDialog(

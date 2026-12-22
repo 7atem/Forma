@@ -28,7 +28,6 @@
     <string name="save_failed">The change could not be saved. Your input is still here; please try again.</string>
     <string name="greeting">Let’s keep moving, %1$s.</string>
     <string name="greeting_anonymous">Let’s keep moving.</string>
-    <string name="today_subtitle">One place for your everyday effort.</string>
     <string name="your_week">YOUR LAST 7 DAYS</string>
     <string name="workout_count">⁦%1$s / %2$s⁩ sessions</string>
     <string name="completed_sessions">Workouts recorded, next to the weekly plan you set</string>
@@ -39,7 +38,6 @@
     <string name="logged_only">Includes only entries you logged. Missing entries are unknown, and a logged day may be incomplete.</string>
     <string name="add_meal">Log a meal</string>
     <string name="next_step">A SMALL NEXT STEP</string>
-    <string name="training_title">Your next session.</string>
     <string name="template_a">Full body · A</string>
     <string name="template_b">Full body · B</string>
     <string name="start_session">Start session</string>
@@ -53,7 +51,6 @@
     <string name="add_set">Save set</string>
     <string name="set_summary">%1$s · %2$s reps × %3$s</string>
     <string name="finish_session">Finish session</string>
-    <string name="eat_title">Keep food simple.</string>
     <string name="portion_note">Enter the totals for the whole portion you ate, using a label, recipe or another source you trust. All four values are required; enter 0 only when that value is known to be zero.</string>
     <string name="meal_name">Meal or portion description</string>
     <string name="calories">Calories · kcal</string>
@@ -61,10 +58,9 @@
     <string name="carbs">Carbohydrates · g</string>
     <string name="fat">Fat · g</string>
     <string name="save_meal">Save meal</string>
-    <string name="no_meals">No meals logged today.</string>
+    <string name="no_meals">No meals logged for this day.</string>
     <string name="meal_summary">%1$s kcal · P %2$s g · C %3$s g · F %4$s g</string>
     <string name="reuse_meal">Use a recent portion again</string>
-    <string name="progress_title">See your effort.</string>
     <string name="body_weight">Body weight · kg</string>
     <string name="body_weight_lb">Body weight · lb</string>
     <string name="waist">Waist · cm</string>
@@ -100,7 +96,7 @@
     <string name="chart_range">%1$s – %2$s %3$s</string>
     <string name="load_history">Exercise load history</string>
     <string name="external_load_note">Each point is the highest recorded external load for this exercise that day, from completed sessions. Equipment and technique differences can affect comparisons.</string>
-    <string name="new_program">Create a saved program</string>
+    <string name="new_program">New program</string>
     <string name="saved_program">Your saved program</string>
     <string name="program_name">Program name</string>
     <string name="rest_seconds">Your rest timer · 15–600 seconds</string>
@@ -111,9 +107,7 @@
     <string name="search_history">Search sessions by name, exercise or ISO date</string>
     <string name="show_more">Show more</string>
     <string name="previous_set">Previously logged · %1$s reps × %2$s</string>
-    <string name="rest_countdown">Rest timer · %1$s seconds left / %2$s seconds</string>
     <string name="timer_note">Starts after saving a set. Elapsed time is preserved while you leave the screen; there is no background alarm.</string>
-    <string name="restart_timer">Restart timer</string>
     <string name="stop_timer">Stop timer</string>
     <string name="cancel_session">Discard active session</string>
     <string name="delete_session">Delete session</string>
@@ -155,7 +149,7 @@
     <string name="add_ingredient">Add this ingredient</string>
     <string name="recipe_note">Ingredient quantities use each saved food unit. The recipe stores the current ingredient values and divides totals by your serving yield. Future food edits do not recalculate this recipe.</string>
     <string name="measure_for_date">Measurements · %1$s</string>
-    <string name="weight_chart">Recorded body weight · last 90 days</string>
+    <string name="weight_chart">Body weight · 90 days</string>
     <string name="delete_measurement_note">Delete this day’s measurement record?</string>
     <string name="coach_title">Make sense of your log.</string>
     <string name="coach_scope">Local record tools summarize your week, training, food and weight with evidence. Optional AI only selects verified highlights; the tools always work without it.</string>
@@ -283,7 +277,7 @@
     <string name="quick_weight_saved">Weight recorded</string>
     <string name="quick_repeat_meal">Repeat recent meal</string>
     <string name="quick_log_weight">Log today\'s weight</string>
-    <string name="session_summary_sets">%1$s working sets</string>
+    <string name="session_summary_sets">Working sets: %1$s</string>
     <string name="session_summary_prs">%1$s PRs</string>
     <string name="stats_section">Stats</string>
     <string name="meal_slot_suhoor">Suhoor</string>
@@ -322,7 +316,7 @@
     <string name="widget_description">Today\'s logged calories, protein, and weekly sessions</string>
     <string name="widget_today_label">Logged today</string>
     <string name="template_home_express">15-Min Home Express (No gear)</string>
-    <string name="daily_story_fresh">A fresh day. No pressure — start with one small win, whether it\'s a 15-minute home session or logging your first meal.</string>
+    <string name="daily_story_fresh">A fresh day. Log one small thing whenever you’re ready.</string>
     <string name="daily_story_trained">You showed up today with %1$s working sets recorded. Enjoy your family meal and recover well.</string>
     <string name="daily_story_fueled">Fueling steadily today (%1$s kcal logged). Rest days are part of the rhythm, not missed days.</string>
     <string name="daily_story_complete">Great rhythm today — %1$s working sets and %2$s kcal logged. Everything is saved cleanly on your device.</string>
@@ -353,7 +347,7 @@
     <string name="macro_chart_description">Logged macronutrients: %1$s g protein, %2$s g carbohydrates, %3$s g fat.</string>
     <!-- UX pass: feedback, validation hints and localized units -->
     <string name="meal_added_undo">%1$s added</string>
-    <string name="live_set_count">%1$s sets</string>
+    <string name="live_set_count">Sets: %1$s</string>
     <string name="set_needs_reps">Enter repetitions (1–1000) to save this set.</string>
     <string name="set_needs_load">Enter the load to save this set. Use 0 when no load is added.</string>
     <string name="set_needs_reps_and_load">Enter repetitions and load to save this set.</string>

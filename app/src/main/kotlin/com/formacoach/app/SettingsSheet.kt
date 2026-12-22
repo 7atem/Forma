@@ -81,34 +81,31 @@ internal fun SettingsSheet(
                 }
             }
 
-            FormFieldPair(
-                first = {
+            run {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
                             stringResource(R.string.units_label),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             WeightUnit.entries.forEach { u ->
                                 FilterChip(
                                     selected = weightUnit == u,
                                     onClick = { onWeightUnit(u) },
                                     label = { Text(stringResource(if (u == WeightUnit.KG) R.string.kg else R.string.lb), fontWeight = FontWeight.Bold) },
-                                    modifier = Modifier.weight(1f).testTag("settings_unit_${u.name}"),
+                                    modifier = Modifier.testTag("settings_unit_${u.name}"),
                                 )
                             }
                         }
                     }
-                },
-                second = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
                             stringResource(R.string.appearance_label),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             listOf(
                                 ThemeMode.SYSTEM to R.string.theme_system,
                                 ThemeMode.LIGHT to R.string.theme_light,
@@ -118,13 +115,12 @@ internal fun SettingsSheet(
                                     selected = themeMode == mode,
                                     onClick = { onThemeMode(mode) },
                                     label = { Text(stringResource(label), fontWeight = FontWeight.SemiBold, maxLines = 1) },
-                                    modifier = Modifier.weight(1f).testTag("settings_theme_${mode.name.lowercase()}"),
+                                    modifier = Modifier.testTag("settings_theme_${mode.name.lowercase()}"),
                                 )
                             }
                         }
                     }
-                },
-            )
+            }
 
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
 

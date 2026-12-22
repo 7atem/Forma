@@ -35,4 +35,9 @@
     <string name="logged_calorie_target">Logged %1$s / your %2$s kcal target</string>
     <string name="logged_protein_target">Logged %1$s / your %2$s g protein target</string>
     <string name="meal_group_heading">%1$s · shown: %2$s kcal / %3$s g protein</string>
+    <string name="previous_day">Previous day</string>
+    <string name="next_day">Next day</string>
+    <string name="rest_label">Rest</string>
+    <string name="rest_over">Rest over. Next set when you’re ready.</string>
+    <string name="session_muscles_title">Muscles in this session</string>
 </resources>

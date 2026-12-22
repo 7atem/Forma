@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased — UI and UX pass (22 December 2026)
+
+Android layout and clarity changes from `UI_UX_ENHANCEMENT_PROMPT.md`. No change to records, calculations, database schema, backups or permissions.
+
+- **Rest timer** moved to a fixed bar above the navigation, so it is in view right after "Save set". It has −15 s, +15 s and stop, says when rest is over, and adding time stops at ten minutes instead of ending the countdown. "Restart timer" is gone; saving a set still starts a new one.
+- **Today** opens with the weekly card and its main button; the running workout appears there once instead of twice. The reminder offer moved down.
+- **Eat** has previous/next day buttons, and "Add food" now comes before water and supplements.
+- **Train** set entry is shorter: rep presets and larger jumps share one row, and the last recorded set is shown under the save button. In History, export moved below the sessions.
+- **Everywhere:** the top bar names the page and slogan headings are gone; the quick-log button hides while scrolling down; the keyboard no longer leaves a gap the height of the navigation bar.
+- **Corrected text:** a finished session's muscle map is no longer titled "7-day"; an empty past day no longer says "today"; Settings shows full appearance names; "1 sets" is now "Sets: 1".
+
+Also splits one expression in the iPhone measurements CSV export that the Swift compiler rejected in CI. Not compiled on Windows.
+
 ## 0.7.0-alpha07 — 26 November 2026
 
 Adds cardio and timed-activity logging: pick an activity, enter minutes and seconds, and optionally a distance (km or miles to match the weight unit). The Train tab shows recent entries, a 7-day total of what was logged and pace for walks and runs. Forma estimates no calories, heart rate or intensity. Entries are typed records in a new encrypted Room v10 table (explicit 9→10 migration), included in FORMABK1 backups; older archives still restore with no cardio.

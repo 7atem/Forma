@@ -1,14 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="exercise_library">التمارين</string>
-    <string name="training_intro">برامجك وشرح الحركة ومتابعة تقدّمك.</string>
-    <string name="session_focus">تمرينة واحدة، ومجموعة في كل مرة.</string>
     <string name="my_programs">برامجي</string>
     <string name="training_history">السجل</string>
     <string name="starter_programs">برامج البداية</string>
     <string name="program_exercise_count">%1$s تمارين</string>
     <string name="session_status">المجموعات المسجلة: %1$s · %2$s</string>
-    <string name="training_title_active">تمرينك دلوقتي.</string>
     <string name="quick_workout">تمرين سريع</string>
     <string name="repeated_workout">تمرين مكرر</string>
     <string name="workout_generic">تمرين</string>

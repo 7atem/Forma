@@ -35,4 +35,9 @@
     <string name="logged_calorie_target">المسجل %1$s / هدفك %2$s سعرة</string>
     <string name="logged_protein_target">المسجل %1$s / هدفك %2$s جم بروتين</string>
     <string name="meal_group_heading">%1$s · المعروض: %2$s سعرة / %3$s جم بروتين</string>
+    <string name="previous_day">اليوم السابق</string>
+    <string name="next_day">اليوم التالي</string>
+    <string name="rest_label">راحة</string>
+    <string name="rest_over">الراحة خلصت. ابدأ المجموعة الجاية وقت ما تجهز.</string>
+    <string name="session_muscles_title">عضلات التمرين ده</string>
 </resources>

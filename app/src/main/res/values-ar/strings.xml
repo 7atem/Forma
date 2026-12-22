@@ -28,7 +28,6 @@
     <string name="save_failed">تعذر حفظ التغيير. البيانات اللي كتبتها لسه موجودة؛ حاول تاني.</string>
     <string name="greeting">نكمل خطواتنا يا %1$s.</string>
     <string name="greeting_anonymous">نكمل خطواتنا.</string>
-    <string name="today_subtitle">كل مجهودك اليومي في مكان واحد.</string>
     <string name="your_week">آخر 7 أيام</string>
     <string name="workout_count">⁦%1$s / %2$s⁩ تمارين</string>
     <string name="completed_sessions">التمارين المسجلة جنب الخطة الأسبوعية اللي حددتها</string>
@@ -39,7 +38,6 @@
     <string name="logged_only">الحساب بيشمل المدخلات اللي سجلتها فقط. المدخلات الناقصة غير معروفة، واليوم المسجل ممكن يكون غير مكتمل.</string>
     <string name="add_meal">سجل وجبة</string>
     <string name="next_step">خطوة صغيرة جاية</string>
-    <string name="training_title">تمرينك الجاي.</string>
     <string name="template_a">الجسم بالكامل · أ</string>
     <string name="template_b">الجسم بالكامل · ب</string>
     <string name="start_session">ابدأ التمرين</string>
@@ -53,7 +51,6 @@
     <string name="add_set">احفظ المجموعة</string>
     <string name="set_summary">%1$s · %2$s تكرارات × %3$s</string>
     <string name="finish_session">إنهاء التمرين</string>
-    <string name="eat_title">خلي تسجيل الأكل بسيط.</string>
     <string name="portion_note">اكتب إجمالي الكمية اللي أكلتها من ملصق العبوة أو الوصفة أو مصدر تثق فيه. القيم الأربع مطلوبة؛ اكتب صفر فقط لو متأكد إن القيمة صفر.</string>
     <string name="meal_name">وصف الوجبة أو الكمية</string>
     <string name="calories">السعرات · كيلوكالوري</string>
@@ -61,10 +58,9 @@
     <string name="carbs">الكربوهيدرات · جم</string>
     <string name="fat">الدهون · جم</string>
     <string name="save_meal">احفظ الوجبة</string>
-    <string name="no_meals">مفيش وجبات مسجلة النهارده.</string>
+    <string name="no_meals">مفيش وجبات مسجلة لليوم ده.</string>
     <string name="meal_summary">%1$s كيلوكالوري · بروتين %2$s جم · كارب %3$s جم · دهون %4$s جم</string>
     <string name="reuse_meal">كرر كمية سجلتها قبل كده</string>
-    <string name="progress_title">شوف مجهودك.</string>
     <string name="body_weight">وزن الجسم · كجم</string>
     <string name="body_weight_lb">وزن الجسم · رطل</string>
     <string name="waist">محيط الخصر · سم</string>
@@ -100,7 +96,7 @@
     <string name="chart_range">%1$s – %2$s %3$s</string>
     <string name="load_history">تاريخ أوزان التمرين</string>
     <string name="external_load_note">كل نقطة أعلى وزن خارجي مسجل للتمرين في اليوم من الجلسات المكتملة. اختلاف المعدات وطريقة الأداء ممكن يأثر على المقارنة.</string>
-    <string name="new_program">اعمل برنامج محفوظ</string>
+    <string name="new_program">برنامج جديد</string>
     <string name="saved_program">برنامجك المحفوظ</string>
     <string name="program_name">اسم البرنامج</string>
     <string name="rest_seconds">مؤقت الراحة اللي تختاره · 15–600 ثانية</string>
@@ -111,9 +107,7 @@
     <string name="search_history">دور باسم الجلسة أو التمرين أو تاريخ بصيغة سنة-شهر-يوم</string>
     <string name="show_more">اعرض أكتر</string>
     <string name="previous_set">مجموعة مسجلة قبل كده · %1$s تكرارات × %2$s</string>
-    <string name="rest_countdown">مؤقت الراحة · باقي %1$s ثانية / %2$s ثانية</string>
     <string name="timer_note">بيبدأ بعد حفظ المجموعة. الوقت بيكمل لو سبت الشاشة؛ مفيش منبه في الخلفية.</string>
-    <string name="restart_timer">ابدأ المؤقت تاني</string>
     <string name="stop_timer">وقف المؤقت</string>
     <string name="cancel_session">احذف الجلسة الحالية</string>
     <string name="delete_session">احذف الجلسة</string>
@@ -155,7 +149,7 @@
     <string name="add_ingredient">أضف المكون ده</string>
     <string name="recipe_note">كمية كل مكون بوحدة الطعام المحفوظ. الوصفة بتحفظ قيم المكونات الحالية وبتقسم الإجمالي على عدد الحصص اللي حددته. تعديل الأطعمة لاحقًا مش بيعيد حساب الوصفة.</string>
     <string name="measure_for_date">القياسات · %1$s</string>
-    <string name="weight_chart">وزن الجسم المسجل · آخر 90 يوم</string>
+    <string name="weight_chart">وزن الجسم · 90 يوم</string>
     <string name="delete_measurement_note">تحذف سجل قياسات اليوم ده؟</string>
     <string name="coach_title">افهم سجلك.</string>
     <string name="coach_scope">أدوات السجلات المحلية بتلخص أسبوعك وتمرينك وأكلك ووزنك بمصادرها. الذكاء الاختياري بيختار أبرز الحقائق المتحقق منها فقط؛ الأدوات بتشتغل بدونه.</string>
@@ -283,7 +277,7 @@
     <string name="quick_weight_saved">تم تسجيل الوزن</string>
     <string name="quick_repeat_meal">تكرار وجبة حديثة</string>
     <string name="quick_log_weight">تسجيل وزن اليوم</string>
-    <string name="session_summary_sets">%1$s مجموعات عمل</string>
+    <string name="session_summary_sets">مجموعات العمل: %1$s</string>
     <string name="session_summary_prs">%1$s أرقام قياسية</string>
     <string name="stats_section">الإحصائيات</string>
     <string name="meal_slot_suhoor">سحور</string>
@@ -322,7 +316,7 @@
     <string name="widget_description">السعرات والبروتين المسجلان اليوم وجلسات الأسبوع</string>
     <string name="widget_today_label">مسجّل اليوم</string>
     <string name="template_home_express">تمرين منزلي سريع 15 دقيقة (بدون أدوات)</string>
-    <string name="daily_story_fresh">يوم جديد بهدوء وبدون ضغط — ابدأ بخطوة صغيرة، سواء تمرين منزلي 15 دقيقة أو تسجيل أول وجبة.</string>
+    <string name="daily_story_fresh">يوم جديد. سجّل حاجة صغيرة وقت ما تحب.</string>
     <string name="daily_story_trained">التزمت اليوم وسجّلت %1$s مجموعات عمل. استمتع بأكل العيلة وخذ راحتك للاستشفاء.</string>
     <string name="daily_story_fueled">تغذية متوازنة اليوم (%1$s سعرة مسجلة). أيام الراحة جزء أساسي من الاستمرارية وليست تقصيرًا.</string>
     <string name="daily_story_complete">إيقاع رائع اليوم — %1$s مجموعات عمل و%2$s سعرة مسجلة. كل بياناتك محفوظة بأمان.</string>
@@ -353,13 +347,13 @@
     <string name="macro_chart_description">العناصر الغذائية المسجلة: %1$s جم بروتين، %2$s جم كربوهيدرات، %3$s جم دهون.</string>
     <!-- UX pass: feedback, validation hints and localized units -->
     <string name="meal_added_undo">اتضافت %1$s</string>
-    <string name="live_set_count">%1$s مجموعات</string>
+    <string name="live_set_count">المجموعات: %1$s</string>
     <string name="set_needs_reps">اكتب عدد التكرارات (1–1000) علشان تحفظ المجموعة.</string>
     <string name="set_needs_load">اكتب الوزن علشان تحفظ المجموعة. اكتب 0 لو مفيش وزن إضافي.</string>
     <string name="set_needs_reps_and_load">اكتب التكرارات والوزن علشان تحفظ المجموعة.</string>
     <string name="set_needs_valid_rpe">المجهود لازم يكون من 0 لـ 10، أو سيبه فاضي.</string>
-    <string name="rest_minus_15">−15 ث</string>
-    <string name="rest_plus_15">+15 ث</string>
+    <string name="rest_minus_15">⁦−15⁩ ث</string>
+    <string name="rest_plus_15">⁦+15⁩ ث</string>
     <string name="seconds_short">%1$s ث</string>
     <string name="rpe_rir_chip">RPE %1$s · باقي %2$s تكرار</string>
     <string name="working_set_number">مجموعة %1$s</string>
