@@ -2,7 +2,7 @@
 
 **Last updated:** 23 November 2026  
 **Repository:** `D:\Projects\Forma` (`https://github.com/7atem/Forma`)  
-**Active branch:** `codex/guided-fitness-workflows`; do not assume other branches are synchronized  
+**Active branch:** `main` (the former `codex/guided-fitness-workflows` branch was merged and deleted on 22 December 2026)  
 **Product isolation:** Never touch Nemory (`D:\Vault Brain` or `https://github.com/7atem/NEMORY`). Follow all rules in `AGENTS.md`.
 
 ## Current continuation — iPhone media and conservative library filters
