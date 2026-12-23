@@ -16,11 +16,11 @@
     <string name="exercise_visual_description">3D example: %1$s. Start on the left, movement on the right.</string>
     <string name="enlarge_image">Enlarge illustration</string>
     <string name="both_phases">Both</string>
-    <string name="viewer_note">AI-generated example. Read the full movement cues in the guide.</string>
+    <string name="viewer_note">AI-made example. The guide has the full steps.</string>
     <string name="phase_start">1 · Start</string>
     <string name="phase_movement">2 · Movement</string>
-    <string name="guide_scope">AI-generated examples of the named variation. Match your equipment, move within a comfortable range and have a qualified trainer check your form.</string>
-    <string name="exercise_reference">Read the technique reference</string>
+    <string name="guide_scope">AI-made example. Use a range that feels comfortable, and ask a qualified trainer to check your form.</string>
+    <string name="exercise_reference">Read more about this technique</string>
     <string name="search_exercises">Search exercise or muscle</string>
     <string name="no_matching_exercises">No matching exercises</string>
     <string name="exercise_search_hint">Try another exercise name or muscle group.</string>
@@ -28,7 +28,7 @@
     <string name="effort_toggle">Effort · optional</string>
     <string name="logged_sets">Your sets</string>
     <string name="show_less">Show less</string>
-    <string name="history_empty_hint">Completed workouts will appear here. Start with a program in My programs.</string>
+    <string name="history_empty_hint">Workouts you finish will appear here. Start one from Programs.</string>
     <string name="view_session_details">View and edit details</string>
     <string name="resume_session">Continue workout</string>
     <string name="calories_logged">kcal logged</string>

@@ -8,6 +8,8 @@ The app does not label exercises or machines as “recommended for pain.” A ge
 
 ## Current rules (alpha07)
 
+In the apps this screen is called **Personalize** ("Go easy on" and "Train more").
+
 The person chooses **areas to go easy on** and, separately, **muscles they want to train more**. Forma never connects the two: it does not suggest muscles for an area or a condition.
 
 | Area | Catalogued muscles used |
@@ -17,7 +19,7 @@ The person chooses **areas to go easy on** and, separately, **muscles they want 
 | Shoulders | `FRONT_DELTS`, `REAR_DELTS` groups |
 | Lower back | `ERECTORS` group |
 
-An exercise matches when a listed muscle is primary or supporting. **Mark** (default for new selections) keeps every exercise visible with a "Works: …" note; **Hide** removes matches from the library list only. Muscles chosen to train more are listed first and their groups are labelled "Focus".
+An exercise matches when a listed muscle is primary or supporting. **Mark** (default for new selections) keeps every exercise visible with a "Uses: …" note; **Hide** removes matches from the library list only. Muscles chosen to train more are listed first and their groups are labelled "Focus".
 
 Earlier builds combined neck and upper back into one `NECK_UPPER_BACK` area that hid every upper-back exercise, including rows that some people want to keep. That stored value now decodes to both new areas, and a stored selection without a saved mode keeps hiding, so nothing changes silently for existing users; they can clear either area or switch to marking.
 

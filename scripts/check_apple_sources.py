@@ -137,8 +137,8 @@ assert 'ExerciseDiscomfortSelection.visible(exercise, discomfortRegions, mode: d
 assert 'ExerciseDiscomfortFilterButton()' in phone
 filter_view = (root / 'apple/iPhone/ExerciseDiscomfortFilter.swift').read_text(encoding='utf-8')
 for required in ['@AppStorage(ExerciseDiscomfortSelection.storageKey)', 'discomfort_filter_limits',
-                 'Saved programs and workout history are not changed']:
-    if required == 'Saved programs and workout history are not changed':
+                 'Your programs and history stay the same']:
+    if required == 'Your programs and history stay the same':
         assert required in en['discomfort_filter_explainer']
     else:
         assert required in filter_view, ('Discomfort preference UI', required)

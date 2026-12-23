@@ -7,7 +7,7 @@
     <string name="muscle_primary">Primary • %1$s</string>
     <string name="muscle_secondary">Supporting • %1$s</string>
     <string name="muscle_accessibility">%1$s. Primary: %2$s. Supporting: %3$s.</string>
-    <string name="muscle_note">Simplified muscle regions for orientation, not measured activation. Shading is illustrative. Equipment and technique change involvement. Hip hinge represents a Romanian-deadlift-style movement.</string>
+    <string name="muscle_note">A simple guide to the muscles used, not a measurement. Equipment and technique change it.</string>
     <string name="weekly_muscles">Muscles • last 7 days</string>
     <string name="muscle_set_count">%1$s • %2$s primary / %3$s supporting</string>
     <string name="best_recorded_load">Best recorded working load: %1$s × %2$s reps · %3$s</string>
@@ -15,18 +15,18 @@
     <string name="warmup_set">Warm-up set</string>
     <string name="working_set">Working set</string>
     <string name="rpe_optional">Effort (RPE 0–10, optional)</string>
-    <string name="rpe_note">Your reported effort: 0 = no effort, 10 = maximum. No load is prescribed from this entry.</string>
+    <string name="rpe_note">How hard was it? 0 is no effort, 10 is your maximum.</string>
     <string name="rpe_value">RPE %1$s</string>
     <string name="apple_watch">Apple Watch</string>
-    <string name="watch_bridge_note">Apple Watch requires a paired iPhone. Export programs here, open the file in the Forma iPhone companion, then send to the watch. Export finished workouts from iPhone and import them here. Apple source needs Mac and device validation before installation.</string>
-    <string name="watch_plaintext_note">Transfer files contain readable workout names, program notes, targets and results. Choose a private destination and use the latest Forma companion to keep linked groups and targets. Files exclude your profile, food logs and keys; use encrypted backup for a full archive.</string>
+    <string name="watch_bridge_note">Your Apple Watch connects through an iPhone. Save your programs here and open the file in Forma on the iPhone. To bring workouts back, export them there and open the file here.</string>
+    <string name="watch_plaintext_note">Anyone who opens this file can read your workouts and program notes. It doesn\'t include your profile or food.</string>
     <string name="watch_exported">Program file saved. Open it in the iPhone companion.</string>
     <string name="watch_imported">Workouts merged. Identical existing workouts were kept once.</string>
-    <string name="watch_failed">Unable to read or save this transfer. Check its format, size and supported exercises.</string>
+    <string name="watch_failed">Couldn\'t use this file. Check that it came from Forma and try again.</string>
     <string name="watch_preview">%1$s completed workouts · %2$s sets</string>
-    <string name="watch_import_note">Only completed workouts are merged. Existing profile, meals and programs are retained. File origin is not authenticated. Heart rate and energy are optional device estimates; calories are never added to food targets.</string>
+    <string name="watch_import_note">Adds finished workouts only. Your profile, meals and programs stay the same. Heart rate and calories are watch estimates. Only import files you trust.</string>
     <string name="watch_import">Confirm workout import</string>
-    <string name="watch_conflict">Import rejected. Check dates and conflicting workout or set IDs. No partial batch was saved.</string>
+    <string name="watch_conflict">Nothing was imported. Some workouts clash with ones already in your log.</string>
     <string name="watch_select_programs">Select up to 20 programs to send</string>
     <string name="watch_export">Export selected programs</string>
     <string name="watch_open">Open completed workouts file</string>

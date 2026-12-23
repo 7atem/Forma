@@ -279,7 +279,14 @@ class FitnessFlowTest {
         rule.onNodeWithTag("tab_0").performClick()
         rule.onNodeWithText(rule.activity.getString(R.string.greeting,"Forma Tester")).assertExists()
         rule.onNodeWithTag("tab_3").performClick()
+        rule.onNodeWithTag("progress_section_1").performClick()
         rule.onNodeWithText(rule.activity.getString(R.string.weekly_review)).performScrollTo().assertExists()
+        // Asking shows its answer below the box, and an unknown question says what can be answered.
+        rule.onNodeWithTag("coach_ask_toggle").performScrollTo().performClick()
+        rule.onNodeWithTag("coach_question").performTextInput("What is the capital of France")
+        rule.onNodeWithTag("coach_question").performImeAction()
+        rule.onNodeWithTag("ask_coach").performScrollTo().performClick()
+        rule.onNodeWithText(rule.activity.getString(R.string.unsupported_coach)).assertExists()
     }
 
     @Test fun savedProgramSurvivesRecreation() {
@@ -423,6 +430,30 @@ class FitnessFlowTest {
         rule.onNodeWithText(rule.activity.getString(R.string.no_matching_exercises)).assertExists()
         rule.onNodeWithTag("clear_exercise_filters").performScrollTo().performClick()
         rule.onNodeWithTag("library_SQUAT").performScrollTo().assertExists()
+    }
+
+    @Test fun personalizeSheetNotesOrHidesChosenAreasAndClears() {
+        ensureProfile()
+        rule.onNodeWithTag("tab_1").performClick()
+        rule.onNodeWithTag("training_section_1").performClick()
+        rule.onNodeWithTag("exercise_search").performTextInput("Shrug")
+        rule.onNodeWithTag("exercise_search").performImeAction()
+        rule.onNodeWithTag("discomfort_filter_chip").performScrollTo().performClick()
+        rule.onNodeWithTag("clear_discomfort_filters").assertDoesNotExist()
+        rule.onNodeWithTag("discomfort_region_neck").performClick().assertIsOn()
+        rule.onNodeWithTag("discomfort_mode_mark").performScrollTo().assertIsSelected()
+        rule.onNodeWithTag("discomfort_done").performClick()
+        rule.onNodeWithTag("discomfort_tag_BARBELL_SHRUG",useUnmergedTree=true).performScrollTo().assertExists()
+        rule.onNodeWithTag("discomfort_filter_chip").performScrollTo().performClick()
+        rule.onNodeWithTag("discomfort_mode_hide").performScrollTo().performClick()
+        rule.onNodeWithTag("discomfort_done").assertTextEquals(rule.activity.getString(R.string.discomfort_show_results,"0"))
+        rule.onNodeWithTag("library_BARBELL_SHRUG").assertDoesNotExist()
+        rule.onNodeWithTag("discomfort_mode_mark").performClick()
+        rule.onNodeWithTag("clear_discomfort_filters").performClick()
+        rule.onNodeWithTag("discomfort_region_neck").assertIsOff()
+        rule.onNodeWithTag("discomfort_done").performClick()
+        rule.onNodeWithTag("library_BARBELL_SHRUG").performScrollTo().assertExists()
+        rule.onNodeWithTag("discomfort_tag_BARBELL_SHRUG",useUnmergedTree=true).assertDoesNotExist()
     }
 
     @Test fun exerciseSearchAndEnlargedPhasesSurviveRecreation() {

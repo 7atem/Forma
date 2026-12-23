@@ -13,6 +13,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -29,6 +30,22 @@ internal fun CustomExercisesSection(app: AppState, vm: FitnessViewModel, today: 
     var showCreate by remember { mutableStateOf(false) }
     var loggingExercise by remember { mutableStateOf<CustomExercise?>(null) }
 
+    // At large text sizes the button moves under the title, so neither is squeezed or split mid-word.
+    val stacked = LocalDensity.current.fontScale > 1.3f
+    val addButton: @Composable (Modifier) -> Unit = { modifier ->
+        FilledTonalButton(
+            onClick = { showCreate = true },
+            enabled = !app.busy && exercises.size < MAX_CUSTOM_EXERCISES,
+            shape = RoundedCornerShape(10.dp),
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+            modifier = modifier.testTag("add_custom_exercise_btn"),
+        ) {
+            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+            Spacer(Modifier.width(4.dp))
+            Text(stringResource(R.string.custom_exercise_add), fontWeight = FontWeight.SemiBold)
+        }
+    }
+
     InfoCard(Modifier.testTag("custom_exercises_card")) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Icon(Icons.Default.FitnessCenter, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
@@ -39,18 +56,9 @@ internal fun CustomExercisesSection(app: AppState, vm: FitnessViewModel, today: 
                 fontWeight = FontWeight.Bold,
             )
             SectionInfoButton(InfoTopic.CUSTOM_EXERCISES)
-            FilledTonalButton(
-                onClick = { showCreate = true },
-                enabled = !app.busy && exercises.size < MAX_CUSTOM_EXERCISES,
-                shape = RoundedCornerShape(10.dp),
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                modifier = Modifier.testTag("add_custom_exercise_btn"),
-            ) {
-                Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
-                Spacer(Modifier.width(4.dp))
-                Text(stringResource(R.string.custom_exercise_add), fontWeight = FontWeight.SemiBold)
-            }
+            if (!stacked) addButton(Modifier)
         }
+        if (stacked) addButton(Modifier.fillMaxWidth())
 
         if (exercises.isNotEmpty()) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

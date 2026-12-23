@@ -536,8 +536,8 @@
     {
       "id": "activity_grid",
       "title": {
-        "en": "12-week training grid",
-        "ar": "شبكة تمارين 12 أسبوعًا"
+        "en": "Workout days · 12 weeks",
+        "ar": "أيام التمرين · 12 أسبوعًا"
       },
       "what": {
         "en": "Each square is one day of the last 12 weeks. Filled squares had a finished workout.",

@@ -17,6 +17,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -37,6 +39,7 @@ internal fun ProgressContent(state: AppState, today: LocalDate, vm: FitnessViewM
 
     ProgressHighlightsCard(state.snapshot, today, onLogMeasurement = { measuringDay = today.toEpochDay() })
 
+    GroupHeading(R.string.group_training)
     // Personal Records (PR) Trophy Wall
     val records = remember(state.snapshot, today) {
         Exercise.entries.mapNotNull { ex ->
@@ -88,23 +91,7 @@ internal fun ProgressContent(state: AppState, today: LocalDate, vm: FitnessViewM
         }
     }
 
-    InfoCard {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.weight_chart), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            SectionInfoButton(InfoTopic.WEIGHT_CHART)
-        }
-        val weightPoints = remember(state.snapshot, today, unit) {
-            TrainingHistory.weights(state.snapshot, today).map { it.copy(value = WeightUnits.fromKg(it.value, unit)) }
-        }
-        val trendPoints = remember(weightPoints) {
-            TrainingHistory.rollingWeightTrend(weightPoints, windowDays = 7)
-        }
-        HistoryChart(weightPoints, unitStr, trendPoints = trendPoints)
-    }
-
     TrainingTrendCard(state.snapshot, today)
-    NutritionTrendCard(state.snapshot, today)
-
     // 7-Day Body Muscle Heat Map
     val weeklyCounts = remember(state.snapshot, today) { MuscleTraining.weekly(state.snapshot, today) }
     val weeklyMuscleMap = remember(weeklyCounts) { weeklyCounts.associate { it.muscle to (it.primarySets + it.secondarySets) } }
@@ -130,13 +117,22 @@ internal fun ProgressContent(state: AppState, today: LocalDate, vm: FitnessViewM
         ActivityHeatmapGrid(today = today, countsByDate = countsByDate)
     }
 
+    GroupHeading(R.string.group_body)
+    InfoCard {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.weight_chart), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            SectionInfoButton(InfoTopic.WEIGHT_CHART)
+        }
+        val weightPoints = remember(state.snapshot, today, unit) {
+            TrainingHistory.weights(state.snapshot, today).map { it.copy(value = WeightUnits.fromKg(it.value, unit)) }
+        }
+        val trendPoints = remember(weightPoints) {
+            TrainingHistory.rollingWeightTrend(weightPoints, windowDays = 7)
+        }
+        HistoryChart(weightPoints, unitStr, trendPoints = trendPoints)
+    }
     BmiCard(state.snapshot)
-    SleepCard(vm, today)
-
-
-    WeeklyReviewCard(state.snapshot, today, vm)
-
-    Text(stringResource(R.string.measurement_history), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+    Text(stringResource(R.string.measurement_history), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
     if (state.snapshot.measurements.isEmpty()) Text(stringResource(R.string.no_measurements), color = MaterialTheme.colorScheme.onSurfaceVariant)
     state.snapshot.measurements.take(limit).forEach { value ->
         InfoCard {
@@ -164,10 +160,26 @@ internal fun ProgressContent(state: AppState, today: LocalDate, vm: FitnessViewM
     if (state.snapshot.measurements.size > limit) {
         TextButton(onClick = { limit += 14 }) { Text(stringResource(R.string.show_more)) }
     }
+    SleepCard(vm, today)
+
+    GroupHeading(R.string.group_food)
+    NutritionTrendCard(state.snapshot, today)
+
     NutritionAndMeasurementsExport(state, vm)
     measuringDay?.let { initial ->
         MeasurementSheet(state, today, LocalDate.ofEpochDay(initial), vm) { measuringDay = null }
     }
+}
+
+/** Names a group of cards so the page can be scanned by eye or by screen-reader heading. */
+@Composable
+private fun GroupHeading(title: Int) {
+    Text(
+        stringResource(title),
+        Modifier.padding(top = 12.dp).semantics { heading() },
+        style = MaterialTheme.typography.headlineSmall,
+        color = MaterialTheme.colorScheme.primary,
+    )
 }
 
 @Composable

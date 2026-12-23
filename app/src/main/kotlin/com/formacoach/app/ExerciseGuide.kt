@@ -18,9 +18,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.OpenInFull
@@ -391,10 +393,7 @@ internal fun ExerciseLibrary(state:AppState,vm:FitnessViewModel,today:LocalDate=
     }
     val hasActiveFilter=search.isNotBlank()||equipment!=null||muscle!=null||homeOnly||favoritesOnly||recentOnly||discomfortExcluded.isNotEmpty()||focusMuscles.isNotEmpty()
     Row(Modifier.fillMaxWidth().bleedToPageEdges().horizontalScroll(rememberScrollState()).padding(horizontal=PageGutter),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-        FilterChip(homeOnly,{homeOnly=!homeOnly;if(homeOnly) equipment=null},label={Text(stringResource(R.string.preset_home_filter))},modifier=Modifier.testTag("home_filter"))
-        FilterChip(!homeOnly && equipment==null,{homeOnly=false;equipment=null},label={Text(stringResource(R.string.preset_gym_filter))},modifier=Modifier.testTag("gym_filter"))
-        FilterChip(favoritesOnly,{favoritesOnly=!favoritesOnly},label={Text(stringResource(R.string.favorites))},modifier=Modifier.testTag("favorites_filter"))
-        FilterChip(recentOnly,{recentOnly=!recentOnly},label={Text(stringResource(R.string.recent_exercises))},modifier=Modifier.testTag("recent_filter"))
+        // First, so it is visible without scrolling the row.
         FilterChip(
             selected=discomfortExcluded.isNotEmpty()||focusMuscles.isNotEmpty(),
             onClick={showDiscomfortDialog=true},
@@ -406,14 +405,11 @@ internal fun ExerciseLibrary(state:AppState,vm:FitnessViewModel,today:LocalDate=
             },
             modifier=Modifier.testTag("discomfort_filter_chip"),
         )
+        FilterChip(homeOnly,{homeOnly=!homeOnly;if(homeOnly) equipment=null},label={Text(stringResource(R.string.preset_home_filter))},modifier=Modifier.testTag("home_filter"))
+        FilterChip(!homeOnly && equipment==null,{homeOnly=false;equipment=null},label={Text(stringResource(R.string.preset_gym_filter))},modifier=Modifier.testTag("gym_filter"))
+        FilterChip(favoritesOnly,{favoritesOnly=!favoritesOnly},label={Text(stringResource(R.string.favorites))},modifier=Modifier.testTag("favorites_filter"))
+        FilterChip(recentOnly,{recentOnly=!recentOnly},label={Text(stringResource(R.string.recent_exercises))},modifier=Modifier.testTag("recent_filter"))
         if(hasActiveFilter) TextButton(onClick={search="";equipment=null;muscle=null;homeOnly=false;favoritesOnly=false;recentOnly=false;saveDiscomfort(emptySet());saveFocus(emptySet())},modifier=Modifier.testTag("clear_exercise_filters")) {Text(stringResource(R.string.clear_filters))}
-    }
-    if(showDiscomfortDialog) {
-        DiscomfortFocusSheet(
-            regions=discomfortExcluded,mode=discomfortMode,focus=focusMuscles,
-            onRegions={saveDiscomfort(it)},onMode={saveDiscomfortMode(it)},onFocus={saveFocus(it)},
-            onDismiss={showDiscomfortDialog=false},
-        )
     }
     // Muscle filtering lives in the dropdown above; a second chip row for the same filter was removed.
     val favorites=state.snapshot.exercisePreferences.filter {it.favorite}.map {it.exercise}.toSet()
@@ -422,6 +418,13 @@ internal fun ExerciseLibrary(state:AppState,vm:FitnessViewModel,today:LocalDate=
     val names=Exercise.entries.associateWith {stringResource(exerciseLabel(it))+" "+stringResource(guideResources(it).variant)+" "+ExerciseMuscles.of(it).primary.map {m ->stringResource(muscleLabel(m))}.joinToString()+" "+ExerciseMuscles.of(it).primaryDetail.map {d ->stringResource(muscleDetailLabel(d))}.joinToString()+" "+ExerciseCatalog.of(it).equipment.map {e->stringResource(equipmentLabel(e))}.joinToString()}
     val homeEquipment = remember { setOf(Equipment.BODYWEIGHT, Equipment.DUMBBELLS, Equipment.BENCH, Equipment.BOX, Equipment.PULL_UP_BAR) }
     val matches=ExerciseDiscomfortSelection.focusFirst(Exercise.entries,focusMuscles).filter {ExerciseDiscomfortSelection.visible(it,discomfortExcluded,discomfortMode)&&(!homeOnly||ExerciseCatalog.of(it).equipment.all {eq -> eq in homeEquipment})&&(!favoritesOnly||it in favorites)&&(!recentOnly||it in recent)&&(equipment==null||equipment in ExerciseCatalog.of(it).equipment)&&(muscle==null||muscle in ExerciseMuscles.of(it).primary)&&com.formacoach.coach.ExerciseSearch.matches(search,names.getValue(it)+" "+ExerciseCatalog.searchText(it))}
+    if(showDiscomfortDialog) {
+        DiscomfortFocusSheet(
+            regions=discomfortExcluded,mode=discomfortMode,focus=focusMuscles,resultCount=matches.size,
+            onRegions={saveDiscomfort(it)},onMode={saveDiscomfortMode(it)},onFocus={saveFocus(it)},
+            onDismiss={showDiscomfortDialog=false},
+        )
+    }
     CustomExercisesSection(state,vm,today)
     Text(stringResource(R.string.exercise_results,number(matches.size.toDouble(),0),number(Exercise.entries.size.toDouble(),0)),style=MaterialTheme.typography.labelLarge,color=MaterialTheme.colorScheme.primary)
     if(matches.isEmpty()) {
@@ -444,12 +447,12 @@ internal fun ExerciseLibrary(state:AppState,vm:FitnessViewModel,today:LocalDate=
             if(groupMuscle in focusMuscles) PillBadge(stringResource(R.string.focus_badge),containerColor=MaterialTheme.colorScheme.primaryContainer,contentColor=MaterialTheme.colorScheme.onPrimaryContainer)
             PillBadge(number(groupItems.size.toDouble(),0))
         }
-        groupItems.chunked(columns).forEach {row -> Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+        groupItems.chunked(columns).forEach {row -> Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(12.dp)) {
         row.forEach {exercise ->
             val isFavorite = exercise in favorites
             Card(
                 onClick={opened=exercise},
-                modifier=Modifier.weight(1f).testTag("library_${exercise.name}"),
+                modifier=Modifier.weight(1f).fillMaxHeight().testTag("library_${exercise.name}"),
                 colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface),
                 border=BorderStroke(1.dp,MaterialTheme.colorScheme.outlineVariant.copy(alpha=0.65f)),
                 shape=RoundedCornerShape(20.dp),
@@ -473,26 +476,25 @@ internal fun ExerciseLibrary(state:AppState,vm:FitnessViewModel,today:LocalDate=
                             )
                         }
                     }
-                    Surface(
-                        shape=CircleShape,
-                        color=MaterialTheme.colorScheme.background.copy(alpha=0.72f),
-                        modifier=Modifier.align(Alignment.TopEnd).padding(4.dp).size(48.dp),
+                    // The visible circle is small so it hides little of the picture; the touch target stays 48 dp.
+                    IconButton(
+                        onClick={vm.favorite(exercise,!isFavorite)},
+                        enabled=!state.busy,
+                        modifier=Modifier.align(Alignment.TopEnd).size(48.dp).testTag("favorite_${exercise.name}"),
                     ) {
-                        IconButton(
-                            onClick={vm.favorite(exercise,!isFavorite)},
-                            enabled=!state.busy,
-                            modifier=Modifier.testTag("favorite_${exercise.name}"),
-                        ) {
+                        Surface(shape=CircleShape,color=MaterialTheme.colorScheme.background.copy(alpha=0.85f),modifier=Modifier.size(32.dp)) {
+                            Box(contentAlignment=Alignment.Center) {
                             Icon(
                                 if(isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
                                 contentDescription=stringResource(if(isFavorite) R.string.remove_favorite else R.string.add_favorite),
                                 tint=if(isFavorite) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier=Modifier.size(18.dp),
+                                modifier=Modifier.size(17.dp),
                             )
+                            }
                         }
                     }
                 }
-                Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+                Column(Modifier.weight(1f).padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
                     Text(
                         stringResource(exerciseLabel(exercise)),
                         style=MaterialTheme.typography.titleMedium,
@@ -503,18 +505,14 @@ internal fun ExerciseLibrary(state:AppState,vm:FitnessViewModel,today:LocalDate=
                     PillBadge(stringResource(muscleDetailLabel(ExerciseMuscles.of(exercise).primaryDetail.first())))
                     val loaded=ExerciseDiscomfortSelection.matches(exercise,discomfortExcluded)
                     if(loaded.isNotEmpty()) {
-                        Surface(shape=RoundedCornerShape(8.dp),color=MaterialTheme.colorScheme.tertiaryContainer,modifier=Modifier.testTag("discomfort_tag_${exercise.name}")) {
-                            Row(Modifier.padding(horizontal=8.dp,vertical=4.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)) {
-                                Icon(Icons.Outlined.Info,contentDescription=null,tint=MaterialTheme.colorScheme.onTertiaryContainer,modifier=Modifier.size(14.dp))
-                                Text(
-                                    stringResource(R.string.discomfort_tag,loaded.map {stringResource(discomfortRegionLabelShort(it))}.joinToString(", ")),
-                                    style=MaterialTheme.typography.labelSmall,
-                                    color=MaterialTheme.colorScheme.onTertiaryContainer,
-                                    maxLines=2,
-                                    overflow=TextOverflow.Ellipsis,
-                                )
-                            }
-                        }
+                        Text(
+                            stringResource(R.string.discomfort_tag,loaded.map {stringResource(discomfortRegionLabel(it))}.joinToString(", ")),
+                            style=MaterialTheme.typography.labelMedium,
+                            color=MaterialTheme.colorScheme.tertiary,
+                            maxLines=2,
+                            overflow=TextOverflow.Ellipsis,
+                            modifier=Modifier.testTag("discomfort_tag_${exercise.name}"),
+                        )
                     }
                     Text(
                         ExerciseCatalog.of(exercise).equipment.map {stringResource(equipmentLabel(it))}.joinToString(" · "),
@@ -523,6 +521,7 @@ internal fun ExerciseLibrary(state:AppState,vm:FitnessViewModel,today:LocalDate=
                         maxLines=1,
                         overflow=TextOverflow.Ellipsis,
                     )
+                    Spacer(Modifier.weight(1f))
                     FilledTonalButton(
                         onClick = { recording = exercise },
                         shape = RoundedCornerShape(12.dp),
@@ -710,20 +709,37 @@ private fun ExerciseTools(exercise:Exercise,state:AppState,vm:FitnessViewModel,o
     val details=ExerciseCatalog.of(exercise)
     Text(details.equipment.map {stringResource(equipmentLabel(it))}.joinToString(" · "),style=MaterialTheme.typography.labelLarge)
     if(details.perSide) Text(stringResource(R.string.per_side_note),style=MaterialTheme.typography.bodySmall)
-    if(!preference?.notes.isNullOrBlank()) Text(preference!!.notes,style=MaterialTheme.typography.bodyMedium)
-    FlowRow {
-        TextButton(onClick={vm.favorite(exercise,preference?.favorite!=true)},enabled=!state.busy) {Text(stringResource(if(preference?.favorite==true) R.string.remove_favorite else R.string.add_favorite))}
-        TextButton(onClick={editing=true},modifier=Modifier.testTag("exercise_notes")) {Text(stringResource(R.string.personal_notes))}
+    if(!preference?.notes.isNullOrBlank()) Surface(shape=RoundedCornerShape(14.dp),color=MaterialTheme.colorScheme.surfaceContainerHigh,modifier=Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+            Text(stringResource(R.string.my_note),style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(preference!!.notes,style=MaterialTheme.typography.bodyLarge)
+        }
     }
-    TextButton(onClick={similar=!similar},modifier=Modifier.testTag("similar_exercises")) {Text(stringResource(R.string.similar_focus))}
+    val favorite=preference?.favorite==true
+    FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+        ToolButton(if(favorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,if(favorite) R.string.remove_favorite else R.string.add_favorite,enabled=!state.busy) {vm.favorite(exercise,!favorite)}
+        ToolButton(Icons.Default.Edit,R.string.personal_notes,Modifier.testTag("exercise_notes")) {editing=true}
+        ToolButton(Icons.Default.FitnessCenter,R.string.similar_focus,Modifier.testTag("similar_exercises")) {similar=!similar}
+    }
     if(similar) {
-        Text(stringResource(R.string.similar_note),style=MaterialTheme.typography.bodySmall)
-        ExerciseCatalog.similar(exercise).forEach {other ->TextButton(onClick={onSimilar(other)}) {Text(stringResource(exerciseLabel(other)))}}
+        Text(stringResource(R.string.similar_note),style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
+        FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+            ExerciseCatalog.similar(exercise).forEach {other ->SuggestionChip(onClick={onSimilar(other)},label={Text(stringResource(exerciseLabel(other)))})}
+        }
     }
     if(editing) {
         var notes by remember(exercise) {mutableStateOf(preference?.notes.orEmpty())}
         AlertDialog(onDismissRequest={editing=false},title={Text(stringResource(R.string.personal_notes))},text={
             OutlinedTextField(notes,{if(it.length<=2000) notes=it},modifier=Modifier.fillMaxWidth().testTag("exercise_notes_input"),minLines=3,supportingText={Text(stringResource(R.string.notes_limit,number(notes.length.toDouble(),0)))})
         },confirmButton={TextButton(onClick={vm.exerciseNotes(exercise,notes){editing=false}},enabled=!state.busy,modifier=Modifier.testTag("save_exercise_notes")) {Text(stringResource(R.string.save))}},dismissButton={TextButton(onClick={editing=false}) {Text(stringResource(R.string.cancel))}})
+    }
+}
+
+@Composable
+private fun ToolButton(icon:androidx.compose.ui.graphics.vector.ImageVector,label:Int,modifier:Modifier=Modifier,enabled:Boolean=true,onClick:()->Unit) {
+    FilledTonalButton(onClick=onClick,enabled=enabled,modifier=modifier.heightIn(min=48.dp),shape=RoundedCornerShape(14.dp),contentPadding=PaddingValues(horizontal=14.dp,vertical=8.dp)) {
+        Icon(icon,contentDescription=null,modifier=Modifier.size(18.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(stringResource(label))
     }
 }

@@ -274,15 +274,15 @@ public enum Muscle: String, Codable, CaseIterable, Sendable {
         case .rear_delts: return arabic ? "الكتف الخلفي" : "Rear shoulders"
         case .lats: return arabic ? "العضلات الظهرية العريضة" : "Lats"
         case .upper_back: return arabic ? "أعلى ووسط الظهر" : "Upper and mid back"
-        case .biceps: return arabic ? "ذات الرأسين وثانيات المرفق" : "Biceps and elbow flexors"
+        case .biceps: return arabic ? "ذات الرأسين والساعد" : "Biceps and forearms"
         case .triceps: return arabic ? "العضلة ثلاثية الرؤوس" : "Triceps"
-        case .core: return arabic ? "البطن وعضلات تثبيت الجذع" : "Abdominal and trunk stabilizers"
+        case .core: return arabic ? "البطن والجذع" : "Abs and core"
         case .glutes: return arabic ? "عضلات الأرداف" : "Glutes"
         case .quadriceps: return arabic ? "عضلات الفخذ الأمامية" : "Quadriceps"
         case .hamstrings: return arabic ? "عضلات الفخذ الخلفية" : "Hamstrings"
         case .calves: return arabic ? "عضلات الساق الخلفية" : "Calves"
-        case .erectors: return arabic ? "العضلات الناصبة للعمود الفقري" : "Spinal erectors"
-        case .adductors: return arabic ? "عضلات الفخذ الداخلية" : "Hip adductors"
+        case .erectors: return arabic ? "أسفل الظهر" : "Lower back"
+        case .adductors: return arabic ? "عضلات الفخذ الداخلية" : "Inner thighs"
         }
     }
 }

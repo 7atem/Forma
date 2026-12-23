@@ -4,6 +4,16 @@ Updated 24 November 2026. Application `com.formacoach.app`, encrypted Room schem
 
 > **Note on UI preferences:** Display preferences (`kg`/`lb` weight unit toggle, Light/Dark theme, and in-app language `System`/`en`/`ar`) are stored in Android `SharedPreferences` (`forma_ui_prefs`) and iOS `@AppStorage` outside the encrypted Room database and portable backups. Canonical persisted training loads, body weights, backups (`FORMABK1`), and watch transfers remain in `kg`.
 
+## Design and content pass (23 December 2026)
+
+The brief is `DESIGN_CONTENT_PROMPTS.md`; changes are in `CHANGELOG.md`.
+
+- **Builds:** `:core:coach:test :core:wearables:test :core:backup:test` 86 passed; `:app:assembleDebug :app:lintDebug :app:assembleRelease` passed, lint 0 errors and 52 warnings; all eight Python checks passed.
+- **Instrumented tests** (API 35 emulator, one class at a time, cleared data): **58 passed, 0 failed** (11 accessibility, 23 storage, 24 user flows). New: `personalizeSheetNotesOrHidesChosenAreasAndClears`; the review test now also covers the Coach "Ask" chip. The later layout change for "My exercises" at large text was followed by a rebuild and a rerun of the user-flow class.
+- **Viewed** on that emulator at 1080×2340: first run, exercise list, Personalize, guide, Stats and Coach in English light; Today, Stats and Coach in Arabic dark; exercise list and Personalize at 200% text; exercise list, Personalize and Eat in English dark.
+- **iPhone:** the 22 December code, including the measurements CSV fix, passed CI on commit `e39770a` (43 Swift tests, iPhone, watch and unsigned IPA builds). The 23 December iPhone wording and Personalize changes have source checks only until CI runs on them.
+- **Not verified:** physical devices, TalkBack, any iPhone screen, and a native Arabic editor's review of the new text.
+
 ## UI and UX pass (22 December 2026)
 
 Changes are listed in `CHANGELOG.md`; the brief is `UI_UX_ENHANCEMENT_PROMPT.md`.

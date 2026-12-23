@@ -543,6 +543,7 @@ private fun ProfileForm(
     var fat by rememberSaveable { mutableStateOf(profile?.fatTarget?.toString().orEmpty()) }
     var waterGoal by rememberSaveable { mutableStateOf(profile?.waterGoalMl?.toString().orEmpty()) }
     var height by rememberSaveable { mutableStateOf(profile?.heightCm?.let { kotlin.math.round(it).toInt().toString() }.orEmpty()) }
+    var showOptional by rememberSaveable { mutableStateOf(profile != null) }
     val nameInvalid = name.length > 80
     val calorieValue = if (calories.isBlank()) null else NumericInput.integer(calories)
     val proteinValue = if (protein.isBlank()) null else NumericInput.decimal(protein)
@@ -632,6 +633,14 @@ private fun ProfileForm(
                     )
                 }
             }
+        }
+        // First run asks only what is needed to start; an existing profile always shows everything.
+        if (!showOptional) OutlinedButton(
+            onClick = { showOptional = true },
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp).testTag("profile_show_optional"),
+        ) { Text(stringResource(R.string.add_targets_optional)) }
+        if (showOptional) InfoCard {
             Input(
                 R.string.height_cm_optional,
                 height,
@@ -641,7 +650,7 @@ private fun ProfileForm(
                 supportingText = stringResource(if (heightInvalid) R.string.height_error else R.string.height_note),
             )
         }
-        InfoCard {
+        if (showOptional) InfoCard {
             Text(stringResource(R.string.manual_targets), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text(stringResource(R.string.manual_targets_body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             FormFieldPair(

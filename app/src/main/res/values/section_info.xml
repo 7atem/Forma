@@ -102,7 +102,7 @@
     <string name="info_weight_chart_what">The weights you logged, over the last 90 days.</string>
     <string name="info_weight_chart_how">Each point is one recorded weight. Dates without a weight are not filled in; the line only joins real records.</string>
     <string name="info_weight_chart_note">The chart describes your records. It does not explain why your weight changed.</string>
-    <string name="info_activity_grid_title">12-week training grid</string>
+    <string name="info_activity_grid_title">Workout days · 12 weeks</string>
     <string name="info_activity_grid_what">Each square is one day of the last 12 weeks. Filled squares had a finished workout.</string>
     <string name="info_activity_grid_how">A stronger colour means two or more workouts that day. Today has an outline.</string>
     <string name="info_activity_grid_note">Empty squares are days without a record, not proof of rest.</string>

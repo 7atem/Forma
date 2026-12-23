@@ -1343,12 +1343,9 @@ private struct MealSlotOption: Identifiable {
                                                 .lineLimit(1)
                                             let loaded = ExerciseDiscomfortSelection.matches(exercise, discomfortRegions)
                                             if !loaded.isEmpty {
-                                                Label(String(format: String(localized: "discomfort_tag"), loaded.map(discomfortShortLabel).joined(separator: ", ")), systemImage: "info.circle")
+                                                Text(String(format: String(localized: "discomfort_tag"), loaded.map(discomfortShortLabel).joined(separator: ", ")))
                                                     .font(.caption2.weight(.semibold))
-                                                    .padding(.horizontal, 6)
-                                                    .padding(.vertical, 3)
-                                                    .background(FormaTheme.tertiary.opacity(0.18), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
-                                                    .foregroundStyle(FormaTheme.textPrimary)
+                                                    .foregroundStyle(FormaTheme.tertiary)
                                                     .lineLimit(2)
                                             }
                                         }

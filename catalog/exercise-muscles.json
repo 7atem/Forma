@@ -30,8 +30,8 @@
     },
     {
       "id": "BICEPS",
-      "en": "Biceps and elbow flexors",
-      "ar": "ذات الرأسين وثانيات المرفق"
+      "en": "Biceps and forearms",
+      "ar": "ذات الرأسين والساعد"
     },
     {
       "id": "TRICEPS",
@@ -40,8 +40,8 @@
     },
     {
       "id": "CORE",
-      "en": "Abdominal and trunk stabilizers",
-      "ar": "البطن وعضلات تثبيت الجذع"
+      "en": "Abs and core",
+      "ar": "البطن والجذع"
     },
     {
       "id": "GLUTES",
@@ -65,12 +65,12 @@
     },
     {
       "id": "ERECTORS",
-      "en": "Spinal erectors",
-      "ar": "العضلات الناصبة للعمود الفقري"
+      "en": "Lower back",
+      "ar": "أسفل الظهر"
     },
     {
       "id": "ADDUCTORS",
-      "en": "Hip adductors",
+      "en": "Inner thighs",
       "ar": "عضلات الفخذ الداخلية"
     }
   ],

@@ -1,13 +1,12 @@
 package com.formacoach.app
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -24,33 +23,42 @@ import com.formacoach.coach.*
 import com.formacoach.model.*
 import java.time.LocalDate
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun CoachContent(state: AppState, today: LocalDate, vm: FitnessViewModel) {
     var query by rememberSaveable { mutableStateOf("") }
+    var asking by rememberSaveable { mutableStateOf(false) }
     var question by rememberSaveable { mutableStateOf(CoachQuestion.WEEK) }
     var available by rememberSaveable { mutableIntStateOf(state.snapshot.profile?.sessionsPerWeek ?: 3) }
     var complete by rememberSaveable { mutableStateOf(false) }
     var notes by rememberSaveable { mutableStateOf("") }
 
     PageHeading(R.string.coach_title, R.string.coach_scope)
-    LocalAiPanel(state, today, vm)
-
-    InfoCard {
+    // Wraps instead of scrolling, so "Ask" is never hidden past the edge.
+    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf(CoachQuestion.WEEK, CoachQuestion.TRAINING, CoachQuestion.FOOD, CoachQuestion.WEIGHT).forEach { value ->
+            FilterChip(
+                selected = question == value,
+                onClick = { question = value },
+                label = { Text(stringResource(questionLabel(value))) },
+            )
+        }
+        FilterChip(
+            selected = asking,
+            onClick = { asking = !asking },
+            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, modifier = Modifier.size(16.dp)) },
+            label = { Text(stringResource(R.string.ask_toggle)) },
+            modifier = Modifier.testTag("coach_ask_toggle"),
+        )
+    }
+    // Opens directly above the answer, so the result of asking is where the person is looking.
+    if (asking) InfoCard {
         Input(R.string.coach_question, query, { query = it }, "coach_question", numeric = false)
         Button(
             onClick = { question = CoachQuestions.resolve(query) },
             shape = RoundedCornerShape(14.dp),
             modifier = Modifier.fillMaxWidth().testTag("ask_coach"),
         ) { Text(stringResource(R.string.ask), fontWeight = FontWeight.Bold) }
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(CoachQuestion.WEEK, CoachQuestion.TRAINING, CoachQuestion.FOOD, CoachQuestion.WEIGHT).forEach { value ->
-                FilterChip(
-                    selected = question == value,
-                    onClick = { question = value },
-                    label = { Text(stringResource(questionLabel(value))) },
-                )
-            }
-        }
     }
 
     if (question == CoachQuestion.UNSUPPORTED) {
@@ -66,70 +74,30 @@ internal fun CoachContent(state: AppState, today: LocalDate, vm: FitnessViewMode
                 Text(stringResource(R.string.review_evidence), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 SectionInfoButton(InfoTopic.REVIEW_EVIDENCE)
             }
-            if (question == CoachQuestion.WEEK || question == CoachQuestion.TRAINING) {
-                state.snapshot.sessions.filter { it.id in review.sessionEvidence }.forEach { session ->
-                    Text(
-                        stringResource(
-                            R.string.session_evidence,
-                            dateLabel(session.date),
-                            session.label.ifBlank { session.templateId },
-                            number(state.snapshot.sets.count { it.sessionId == session.id }.toDouble(), 0),
-                        ),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
+            val rows = buildList {
+                if (question == CoachQuestion.WEEK || question == CoachQuestion.TRAINING) {
+                    state.snapshot.sessions.filter { it.id in review.sessionEvidence }.forEach { session ->
+                        val sets = state.snapshot.sets.count { it.sessionId == session.id }
+                        add(stringResource(R.string.session_evidence, dateLabel(session.date), session.label.ifBlank { session.templateId }, number(sets.toDouble(), 0)))
+                    }
                 }
-            }
-            if (question == CoachQuestion.WEEK || question == CoachQuestion.FOOD) {
-                state.snapshot.meals.filter { it.id in review.mealEvidence }.forEach { meal ->
-                    Text(
-                        stringResource(R.string.meal_evidence, dateLabel(meal.date), meal.name, number(meal.calories, 0)),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
+                if (question == CoachQuestion.WEEK || question == CoachQuestion.FOOD) {
+                    state.snapshot.meals.filter { it.id in review.mealEvidence }.forEach { meal ->
+                        add(stringResource(R.string.meal_evidence, dateLabel(meal.date), meal.name, number(meal.calories, 0)))
+                    }
                 }
-            }
-            if (question == CoachQuestion.WEEK || question == CoachQuestion.WEIGHT) {
-                state.snapshot.measurements.filter { it.date in review.measurementEvidence + review.comparisonMeasurementEvidence }.forEach { measurement ->
-                    measurement.weightKg?.let {
-                        Text(stringResource(R.string.measurement_evidence, dateLabel(measurement.date), formatWeight(it)), style = MaterialTheme.typography.bodyMedium)
+                if (question == CoachQuestion.WEEK || question == CoachQuestion.WEIGHT) {
+                    state.snapshot.measurements.filter { it.date in review.measurementEvidence + review.comparisonMeasurementEvidence }.forEach { measurement ->
+                        measurement.weightKg?.let { add(stringResource(R.string.measurement_evidence, dateLabel(measurement.date), formatWeight(it))) }
                     }
                 }
             }
-            if (review.sessionEvidence.isEmpty() && review.mealEvidence.isEmpty() && review.measurementEvidence.isEmpty()) {
+            var shown by rememberSaveable(question) { mutableIntStateOf(5) }
+            rows.take(shown).forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
+            if (rows.size > shown) TextButton(onClick = { shown += 10 }) { Text(stringResource(R.string.show_more)) }
+            if (rows.isEmpty()) {
                 Text(stringResource(R.string.no_evidence), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-        }
-    }
-
-    InfoCard {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.check_in), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            SectionInfoButton(InfoTopic.CHECK_IN)
-        }
-        Text(stringResource(R.string.check_in_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            (2..4).forEach { count ->
-                FilterChip(
-                    selected = available == count,
-                    onClick = { available = count },
-                    label = { Text(number(count.toDouble(), 0), fontWeight = FontWeight.Bold) },
-                    modifier = Modifier.testTag("available_sessions_$count"),
-                )
-            }
-        }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Checkbox(checked = complete, onCheckedChange = { complete = it })
-            Text(stringResource(R.string.complete_food_log), style = MaterialTheme.typography.bodyMedium)
-        }
-        Input(R.string.check_in_notes, notes, { notes = it }, "check_in_notes", numeric = false)
-        Button(
-            onClick = { vm.checkIn(WeeklyCheckIn(date = today, availableSessions = available, foodLogComplete = complete, notes = notes)) { notes = "" } },
-            enabled = !state.busy && notes.length <= 2000,
-            shape = RoundedCornerShape(14.dp),
-            modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp).testTag("save_check_in"),
-        ) {
-            Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(6.dp))
-            Text(stringResource(R.string.save_check_in), fontWeight = FontWeight.Bold)
         }
     }
 
@@ -172,6 +140,39 @@ internal fun CoachContent(state: AppState, today: LocalDate, vm: FitnessViewMode
         }
     }
 
+    InfoCard {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.check_in), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            SectionInfoButton(InfoTopic.CHECK_IN)
+        }
+        Text(stringResource(R.string.check_in_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            (2..4).forEach { count ->
+                FilterChip(
+                    selected = available == count,
+                    onClick = { available = count },
+                    label = { Text(number(count.toDouble(), 0), fontWeight = FontWeight.Bold) },
+                    modifier = Modifier.testTag("available_sessions_$count"),
+                )
+            }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Checkbox(checked = complete, onCheckedChange = { complete = it })
+            Text(stringResource(R.string.complete_food_log), style = MaterialTheme.typography.bodyMedium)
+        }
+        Input(R.string.check_in_notes, notes, { notes = it }, "check_in_notes", numeric = false)
+        Button(
+            onClick = { vm.checkIn(WeeklyCheckIn(date = today, availableSessions = available, foodLogComplete = complete, notes = notes)) { notes = "" } },
+            enabled = !state.busy && notes.length <= 2000,
+            shape = RoundedCornerShape(14.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp).testTag("save_check_in"),
+        ) {
+            Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(stringResource(R.string.save_check_in), fontWeight = FontWeight.Bold)
+        }
+    }
+
     if (state.snapshot.checkIns.isNotEmpty()) {
         Text(stringResource(R.string.check_in_history), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         state.snapshot.checkIns.take(10).forEach { checkIn ->
@@ -189,6 +190,8 @@ internal fun CoachContent(state: AppState, today: LocalDate, vm: FitnessViewMode
             }
         }
     }
+
+    LocalAiPanel(state, today, vm)
 }
 
 @Composable

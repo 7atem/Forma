@@ -102,7 +102,7 @@
     <string name="info_weight_chart_what">الأوزان التي سجّلتها خلال آخر 90 يومًا.</string>
     <string name="info_weight_chart_how">كل نقطة وزن واحد مسجّل. التواريخ بلا وزن لا تُملأ، والخط يصل السجلات الفعلية فقط.</string>
     <string name="info_weight_chart_note">الرسم يصف سجلاتك، ولا يفسّر سبب تغيّر وزنك.</string>
-    <string name="info_activity_grid_title">شبكة تمارين 12 أسبوعًا</string>
+    <string name="info_activity_grid_title">أيام التمرين · 12 أسبوعًا</string>
     <string name="info_activity_grid_what">كل مربع يوم من آخر 12 أسبوعًا. المربعات الملونة فيها تمرين منتهٍ.</string>
     <string name="info_activity_grid_how">اللون الأقوى يعني تمرينين أو أكثر في ذلك اليوم. اليوم الحالي محاط بإطار.</string>
     <string name="info_activity_grid_note">المربعات الفارغة أيام بلا سجل، وليست دليلًا على الراحة.</string>

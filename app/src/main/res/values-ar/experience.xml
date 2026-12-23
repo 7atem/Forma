@@ -16,11 +16,11 @@
     <string name="exercise_visual_description">مثال ثلاثي الأبعاد: %1$s. البداية على اليسار والحركة على اليمين.</string>
     <string name="enlarge_image">تكبير الصورة التوضيحية</string>
     <string name="both_phases">الاثنان</string>
-    <string name="viewer_note">مثال مولّد بالذكاء الاصطناعي. راجع شرح الحركة الكامل في الدليل.</string>
+    <string name="viewer_note">مثال مُنشأ بالذكاء الاصطناعي. الخطوات الكاملة في الدليل.</string>
     <string name="phase_start">1 · البداية</string>
     <string name="phase_movement">2 · الحركة</string>
-    <string name="guide_scope">أمثلة مولّدة بالذكاء الاصطناعي للنسخة المذكورة من التمرين. طابق جهازك، واستخدم مدى حركة مريحًا، واستعن بمدرب مؤهل لمراجعة أدائك.</string>
-    <string name="exercise_reference">اقرأ مرجع طريقة الأداء</string>
+    <string name="guide_scope">مثال مُنشأ بالذكاء الاصطناعي. تحرّك في مدى مريح لك، واطلب من مدرب مؤهل مراجعة أدائك.</string>
+    <string name="exercise_reference">اقرأ المزيد عن طريقة الأداء</string>
     <string name="search_exercises">ابحث باسم التمرين أو العضلة</string>
     <string name="no_matching_exercises">لا توجد تمارين مطابقة</string>
     <string name="exercise_search_hint">جرّب اسم تمرين آخر أو مجموعة عضلية.</string>
@@ -28,7 +28,7 @@
     <string name="effort_toggle">المجهود · اختياري</string>
     <string name="logged_sets">مجموعاتك</string>
     <string name="show_less">عرض أقل</string>
-    <string name="history_empty_hint">الجلسات المكتملة هتظهر هنا. ابدأ ببرنامج من «برامجي».</string>
+    <string name="history_empty_hint">ستظهر هنا التمارين التي تنهيها. ابدأ تمرينًا من «برامجي».</string>
     <string name="view_session_details">عرض التفاصيل وتعديلها</string>
     <string name="resume_session">كمّل التمرين</string>
     <string name="calories_logged">سعرة مسجلة</string>

@@ -2,7 +2,7 @@
 
 ## Unreleased — UI and UX pass (22 December 2026)
 
-Android layout and clarity changes from `UI_UX_ENHANCEMENT_PROMPT.md`. No change to records, calculations, database schema, backups or permissions.
+Layout, wording and clarity changes from `UI_UX_ENHANCEMENT_PROMPT.md` and `DESIGN_CONTENT_PROMPTS.md`. No change to records, calculations, database schema, backups or permissions.
 
 - **Rest timer** moved to a fixed bar above the navigation, so it is in view right after "Save set". It has −15 s, +15 s and stop, says when rest is over, and adding time stops at ten minutes instead of ending the countdown. "Restart timer" is gone; saving a set still starts a new one.
 - **Today** opens with the weekly card and its main button; the running workout appears there once instead of twice. The reminder offer moved down.
@@ -11,7 +11,15 @@ Android layout and clarity changes from `UI_UX_ENHANCEMENT_PROMPT.md`. No change
 - **Everywhere:** the top bar names the page and slogan headings are gone; the quick-log button hides while scrolling down; the keyboard no longer leaves a gap the height of the navigation bar.
 - **Corrected text:** a finished session's muscle map is no longer titled "7-day"; an empty past day no longer says "today"; Settings shows full appearance names; "1 sets" is now "Sets: 1".
 
-Also splits one expression in the iPhone measurements CSV export that the Swift compiler rejected in CI. Not compiled on Windows.
+- **Wording** (Android and iPhone): about 170 lines rewritten in plain language, and Arabic now uses one simple formal voice instead of mixing in dialect. The restore screen no longer names an unrelated product.
+- **Coach** opens on the weekly review; "Ask" opens the question box above the answer, long record lists show five rows first, and optional AI is last. The review no longer repeats on Stats.
+- **Stats** is grouped into Training, Body and Food.
+- **First run** asks for name, goal, unit and weekly workouts; height and targets are behind one optional button.
+- **Exercises:** Personalize is the first filter, cards line up, the heart hides less of the picture, and muscle groups have everyday names ("Abs and core").
+- **Exercise guide:** favorite, notes and similar exercises are real buttons, and your own note has its own block.
+- **Personalize** (was "Discomfort & focus", Android and iPhone): shorter text, two-column area tiles, and one note about limits instead of several. On Android, Clear and the main button stay in view, and the button shows how many exercises the list will hold. Which exercises match and the saved choices are unchanged.
+
+Also splits one expression in the iPhone measurements CSV export that the Swift compiler rejected in CI; it now compiles there.
 
 ## 0.7.0-alpha07 — 26 November 2026
 

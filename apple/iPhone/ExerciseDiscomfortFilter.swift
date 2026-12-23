@@ -1,11 +1,11 @@
 import SwiftUI
 import FormaCore
 
-/// Short label for a library tag ("Works: Neck").
+/// Short label for a library tag ("Uses: Neck").
 func discomfortShortLabel(_ region: ExerciseDiscomfortRegion) -> String {
     switch region {
-    case .neck: return String(localized: "discomfort_short_neck")
-    case .upperBack: return String(localized: "discomfort_short_upper_back")
+    case .neck: return String(localized: "discomfort_region_neck")
+    case .upperBack: return String(localized: "discomfort_region_upper_back")
     case .shoulders: return String(localized: "discomfort_region_shoulders")
     case .lowerBack: return String(localized: "discomfort_region_lower_back")
     }
@@ -78,6 +78,7 @@ private struct ExerciseDiscomfortFilterSheet: View {
     @AppStorage(ExerciseDiscomfortSelection.focusKey) private var storedFocus = ""
     @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
+    @Environment(\.dynamicTypeSize) private var typeSize
     private var arabic: Bool { locale.language.languageCode?.identifier == "ar" }
     private var regions: Set<ExerciseDiscomfortRegion> { ExerciseDiscomfortSelection.decode(storedRegions) }
     private var focus: Set<Muscle> { ExerciseDiscomfortSelection.decodeFocus(storedFocus) }
@@ -104,6 +105,41 @@ private struct ExerciseDiscomfortFilterSheet: View {
         storedFocus = ExerciseDiscomfortSelection.encodeFocus(updated)
     }
 
+    /// Two tiles per row, or one when accessibility text sizes need the width.
+    private var areaColumns: [GridItem] {
+        Array(repeating: GridItem(.flexible(), spacing: 12), count: typeSize.isAccessibilitySize ? 1 : 2)
+    }
+
+    private func areaTile(_ region: ExerciseDiscomfortRegion) -> some View {
+        let active = regions.contains(region)
+        let count = Exercise.allCases.filter { region.loads($0) }.count
+        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
+        return Button { toggle(region) } label: {
+            HStack(spacing: 8) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(discomfortShortLabel(region))
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(FormaTheme.textPrimary)
+                    Text(String(format: String(localized: "discomfort_region_count"), count.formatted()))
+                        .font(.caption)
+                        .foregroundStyle(FormaTheme.textMuted)
+                }
+                Spacer(minLength: 0)
+                if active {
+                    Image(systemName: "checkmark.circle.fill")
+                        .foregroundStyle(FormaTheme.primary)
+                        .accessibilityHidden(true)
+                }
+            }
+            .padding(14)
+            .frame(maxWidth: .infinity, minHeight: 64)
+            .background(active ? FormaTheme.primary.opacity(0.14) : FormaTheme.surface, in: shape)
+            .overlay(shape.stroke(active ? FormaTheme.primary : FormaTheme.border.opacity(0.75), lineWidth: active ? 1.5 : 1))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(active ? .isSelected : [])
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -114,35 +150,9 @@ private struct ExerciseDiscomfortFilterSheet: View {
                         .foregroundStyle(FormaTheme.textMuted)
                         .fixedSize(horizontal: false, vertical: true)
 
-                    VStack(spacing: 10) {
+                    LazyVGrid(columns: areaColumns, spacing: 12) {
                         ForEach(ExerciseDiscomfortRegion.allCases, id: \.self) { region in
-                            let active = regions.contains(region)
-                            let count = Exercise.allCases.filter { region.loads($0) }.count
-                            Button { toggle(region) } label: {
-                                HStack(spacing: 12) {
-                                    VStack(alignment: .leading, spacing: 4) {
-                                        Text(LocalizedStringKey("discomfort_region_\(region.rawValue.lowercased())"))
-                                            .font(.headline.weight(.bold))
-                                            .foregroundStyle(FormaTheme.textPrimary)
-                                        Text(String(format: String(localized: "discomfort_region_count"), count.formatted()))
-                                            .font(.caption)
-                                            .foregroundStyle(FormaTheme.textMuted)
-                                    }
-                                    Spacer()
-                                    Image(systemName: active ? "checkmark.circle.fill" : "circle")
-                                        .font(.title3)
-                                        .foregroundStyle(active ? FormaTheme.secondary : FormaTheme.border)
-                                }
-                                .padding(14)
-                                .frame(minHeight: 44)
-                                .background(active ? FormaTheme.secondary.opacity(0.08) : FormaTheme.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                        .stroke(active ? FormaTheme.secondary : FormaTheme.border.opacity(0.75), lineWidth: active ? 1.5 : 1)
-                                )
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityAddTraits(active ? .isSelected : [])
+                            areaTile(region)
                         }
                     }
 
@@ -157,8 +167,10 @@ private struct ExerciseDiscomfortFilterSheet: View {
                             .foregroundStyle(FormaTheme.textMuted)
                     }
 
-                    Divider()
-                    Text("focus_title").font(.headline.weight(.bold)).foregroundStyle(FormaTheme.textPrimary)
+                    Text("focus_title")
+                        .font(.headline.weight(.bold))
+                        .foregroundStyle(FormaTheme.textPrimary)
+                        .padding(.top, 4)
                     Text("focus_note")
                         .font(.subheadline)
                         .foregroundStyle(FormaTheme.textMuted)
@@ -179,34 +191,10 @@ private struct ExerciseDiscomfortFilterSheet: View {
                         }
                     }
 
-                    HStack(alignment: .top, spacing: 10) {
-                        Image(systemName: "info.circle.fill")
-                            .foregroundStyle(FormaTheme.primary)
-                            .padding(.top, 2)
-                        Text("discomfort_filter_limits")
-                            .font(.footnote)
-                            .foregroundStyle(FormaTheme.textMuted)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .padding(12)
-                    .background(FormaTheme.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(FormaTheme.border.opacity(0.6), lineWidth: 1))
-
-                    if !regions.isEmpty || !focus.isEmpty {
-                        Button {
-                            FormaHaptics.tap()
-                            storedRegions = ""
-                            storedFocus = ""
-                        } label: {
-                            Text("clear_discomfort_filters")
-                                .font(.subheadline.weight(.bold))
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 12)
-                                .background(FormaTheme.surfaceHigh, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                                .foregroundStyle(FormaTheme.textPrimary)
-                        }
-                        .buttonStyle(.plain)
-                    }
+                    Text("discomfort_filter_limits")
+                        .font(.footnote)
+                        .foregroundStyle(FormaTheme.textMuted)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(16)
             }
@@ -214,6 +202,15 @@ private struct ExerciseDiscomfortFilterSheet: View {
             .navigationTitle("discomfort_filters")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                if !regions.isEmpty || !focus.isEmpty {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("clear_discomfort_filters") {
+                            FormaHaptics.tap()
+                            storedRegions = ""
+                            storedFocus = ""
+                        }
+                    }
+                }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("done") { dismiss() }
                 }
